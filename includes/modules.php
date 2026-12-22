@@ -65,11 +65,13 @@ function seos_modules_registry() {
 		),
 		'images' => array(
 			'name'    => 'Imágenes',
-			'desc'    => 'El peso, las dimensiones, el formato, el alt y los metadatos (también la ubicación GPS) de cada imagen de la biblioteca, con el alt editable en la propia lista, y las imágenes de cada página sin alt o sin width y height.',
+			'desc'    => 'El peso, las dimensiones, el formato, el alt y los metadatos (también la ubicación GPS) de cada imagen de la biblioteca, con el alt editable en la propia lista, y las imágenes de cada página sin alt o sin width y height. Optimiza: WebP y peso máximo al subir, y compactar las ya publicadas por tandas, con copia en ZIP para volver atrás.',
 			'icon'    => 'dashicons-format-image',
 			'page'    => 'seo-suite-images',
 			'file'    => 'images/images.php',
 			'default' => true,
+			'activate'  => 'seos_img_activate',
+			'deactivate'=> 'seos_img_deactivate',
 		),
 		'blog-image' => array(
 			'name'    => 'Imagen del blog',
@@ -136,6 +138,10 @@ function seos_load_modules() {
 	foreach ( seos_active_modules() as $id ) {
 		seos_load_module_file( $id );
 	}
+	/* Las 301 de las imágenes pasadas a WebP siguen sirviéndose con el módulo
+	 * Imágenes apagado: sus archivos viejos ya no existen. Solo si se creó
+	 * alguna (opción autocargada, sin consulta de más). */
+	if ( ! seos_module_active( 'images' ) && get_option( 'seos_img_301' ) ) require_once SEOS_DIR . 'modules/images/servir-301.php';
 	do_action( 'seos/modules_loaded' );
 }
 
