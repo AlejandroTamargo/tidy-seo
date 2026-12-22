@@ -123,7 +123,12 @@ function seos_img_codificador( $origen ) {
 			}
 			$ed->set_quality( (int) $calidad );
 			seos_img_quitar_metadatos( $ed );
+			/* Al guardar en otro formato, WordPress olvida la calidad de set_quality()
+			 * y vuelve a la suya (86 en WebP): se le da también por su filtro. */
+			$fijar = function () use ( $calidad ) { return (int) $calidad; };
+			add_filter( 'wp_editor_set_quality', $fijar, PHP_INT_MAX );
 			$res = $ed->save( $ruta, 'image/webp' );
+			remove_filter( 'wp_editor_set_quality', $fijar, PHP_INT_MAX );
 			$ok  = ! is_wp_error( $res ) && ! empty( $res['path'] );
 			if ( $ok ) $ruta = $res['path'];
 		}
