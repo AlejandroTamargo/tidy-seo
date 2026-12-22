@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 define( 'SEOS_IMG_DB', '1' );
 
+require_once __DIR__ . '/servir-301.php';
+
 /* ── Qué puede hacer el servidor ───────────────────────────── */
 
 /* webp: sabe generar WebP · editor: Imagick o GD · zip: hay ZipArchive ·
@@ -67,10 +69,6 @@ add_action( 'seos_img_limpiar_tmp', function () {
 
 /* ── Instalación ───────────────────────────────────────────── */
 
-function seos_img_redirects_tabla() {
-	global $wpdb;
-	return $wpdb->prefix . 'seos_img_redirects';
-}
 
 function seos_img_activate() {
 	global $wpdb;
@@ -124,6 +122,7 @@ function seos_img_codificador( $origen ) {
 				if ( is_wp_error( $ed->resize( (int) $lado, (int) $lado, false ) ) ) return null;
 			}
 			$ed->set_quality( (int) $calidad );
+			seos_img_quitar_metadatos( $ed );
 			$res = $ed->save( $ruta, 'image/webp' );
 			$ok  = ! is_wp_error( $res ) && ! empty( $res['path'] );
 			if ( $ok ) $ruta = $res['path'];
@@ -135,6 +134,20 @@ function seos_img_codificador( $origen ) {
 		clearstatcache( true, $ruta );
 		return array( 'ruta' => $ruta, 'bytes' => (int) filesize( $ruta ) );
 	};
+}
+
+/* Con Imagick, WordPress solo quita el EXIF (GPS incluido) cuando reduce
+ * la imagen. Una foto que ya cabe en el lado máximo lo conservaría en el
+ * WebP: se quita aquí con el mismo método de WordPress (respeta el filtro
+ * image_strip_meta y conserva el perfil de color). GD no escribe EXIF. */
+function seos_img_quitar_metadatos( $ed ) {
+	if ( ! ( $ed instanceof WP_Image_Editor_Imagick ) || ! method_exists( $ed, 'strip_meta' ) ) return;
+	try {
+		$m = new ReflectionMethod( $ed, 'strip_meta' );
+		$m->setAccessible( true );
+		$m->invoke( $ed );
+	} catch ( Throwable $e ) { // phpcs:ignore -- sin quitar metadatos la conversión sigue siendo válida
+	}
 }
 
 function seos_img_webp_sin_perdida( $origen, $destino, $lado ) {
@@ -280,35 +293,8 @@ function seos_img_redirect_guardar( $source, $target, $att, $tanda ) {
 	$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET target = %s WHERE target = %s", $target, $source ) ); // phpcs:ignore
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE source IN (%s, %s)", $source, $target ) ); // phpcs:ignore
 	$wpdb->insert( $t, array( 'source' => $source, 'target' => $target, 'attachment_id' => (int) $att, 'tanda' => (string) $tanda ) );
-}
-
-/* Ruta de uploads desde la raíz de la web («/wp-content/uploads»). */
-function seos_img_base_path() {
-	return rtrim( (string) wp_parse_url( wp_get_upload_dir()['baseurl'], PHP_URL_PATH ), '/' );
-}
-
-/* Si piden una imagen que ya no existe (el servidor sirve las que existen
- * sin pasar por WordPress) y hay una 301 suya, se redirige. En el resto de
- * peticiones esto es solo una comparación de texto. */
-add_action( 'init', 'seos_img_redirect_servir', 1 );
-
-function seos_img_redirect_servir() {
-	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore
-	if ( $uri === '' || ! preg_match( '/\.(jpe?g|png|webp|gif)(\?|#|$)/i', $uri ) ) return;
-	$ruta = seos_img_ruta_imagen( $uri, seos_img_base_path() );
-	if ( $ruta === null ) return;
-	global $wpdb;
-	$t        = seos_img_redirects_tabla();
-	$antes    = $wpdb->suppress_errors( true ); // sin la tabla todavía, sin ruido
-	$target   = $wpdb->get_var( $wpdb->prepare( "SELECT target FROM {$t} WHERE source = %s ORDER BY id DESC LIMIT 1", $ruta ) ); // phpcs:ignore
-	$wpdb->suppress_errors( $antes );
-	if ( ! $target ) return;
-	$h   = wp_parse_url( home_url() );
-	$url = ( $h['scheme'] ?? 'https' ) . '://' . $h['host'] . ( isset( $h['port'] ) ? ':' . $h['port'] : '' )
-		. implode( '/', array_map( 'rawurlencode', explode( '/', $target ) ) );
-	header( seos_img_cabecera_cache_301() );
-	wp_redirect( $url, 301, 'Tidy SEO' ); // phpcs:ignore -- misma web
-	exit;
+	/* Desde ahora las 301 se sirven aunque se apague el módulo (servir-301.php). */
+	if ( ! get_option( 'seos_img_301' ) ) update_option( 'seos_img_301', 1, true );
 }
 
 function seos_img_redirects_total() {

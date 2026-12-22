@@ -66,6 +66,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 			'saltara'      => __( 'Se saltan:', 'tidy-seo' ),
 			'restaurar'    => __( 'Restaurar', 'tidy-seo' ),
 			'restauradas'  => __( 'Restauradas %d imágenes.', 'tidy-seo' ),
+			'restaurando'  => __( 'Restaurando %1$d de %2$d…', 'tidy-seo' ),
 			'nadaRest'     => __( 'No hay nada que restaurar con esta copia.', 'tidy-seo' ),
 		),
 	) );

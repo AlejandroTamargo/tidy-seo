@@ -30,7 +30,7 @@ Todos los pull requests los revisa el mantenedor antes de entrar. Puede que pida
 
 - **PHP 7.4 o superior y WordPress 6.0 o superior.** Nada que rompa en esas versiones (por ejemplo, sin `match`, sin tipos unión ni `readonly`).
 - Funciones planas con prefijo `seos_`, constantes `SEOS_` y clases `SEOS_`. Las opciones, metadatos y tablas usan también `seos_`. No lo cambies: es lo que permite pasar de SEO Suite a Tidy SEO y volver sin perder datos.
-- Cada módulo vive en su carpeta de `modules/` y **solo se carga si está activo**. Un módulo apagado no puede añadir ni una consulta, ni un hook, ni un archivo CSS o JS.
+- Cada módulo vive en su carpeta de `modules/` y **solo se carga si está activo**. Un módulo apagado no puede añadir ni una consulta, ni un hook, ni un archivo CSS o JS. La única excepción son las 301 de las imágenes pasadas a WebP (`modules/images/servir-301.php`): sin ellas, las URLs viejas darían 404.
 - Lo caro (recorrer todo el sitemap, pedir páginas por HTTP, reindexar) va por WP-Cron o por lotes, nunca en una petición normal de la web.
 - Escapa todo lo que imprimas (`esc_html`, `esc_attr`, `esc_url`…), comprueba permisos (`current_user_can`) y nonces en cada acción del admin, y usa `$wpdb->prepare` en las consultas.
 - Textos de la interfaz traducibles con el dominio `tidy-seo`: `__( 'Texto', 'tidy-seo' )`.

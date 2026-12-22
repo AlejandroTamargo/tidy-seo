@@ -138,6 +138,10 @@ function seos_load_modules() {
 	foreach ( seos_active_modules() as $id ) {
 		seos_load_module_file( $id );
 	}
+	/* Las 301 de las imágenes pasadas a WebP siguen sirviéndose con el módulo
+	 * Imágenes apagado: sus archivos viejos ya no existen. Solo si se creó
+	 * alguna (opción autocargada, sin consulta de más). */
+	if ( ! seos_module_active( 'images' ) && get_option( 'seos_img_301' ) ) require_once SEOS_DIR . 'modules/images/servir-301.php';
 	do_action( 'seos/modules_loaded' );
 }
 

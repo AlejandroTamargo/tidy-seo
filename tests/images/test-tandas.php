@@ -51,7 +51,10 @@ t( 'nombres nuevos de tamaños', function () {
 } );
 
 t( 'veredicto de la comprobación de 301', function () {
-	igual( 'ok', seos_img_veredicto_301( 301 ) );
+	igual( 'ok', seos_img_veredicto_301( 301, 'Tidy SEO' ) );
+	// Una 301 que no es nuestra (http→https, www, Cloudflare, otro plugin) no prueba que la nuestra llegue.
+	igual( 'desconocido', seos_img_veredicto_301( 301, '' ) );
+	igual( 'desconocido', seos_img_veredicto_301( 301, 'WordPress' ) );
 	igual( 'no', seos_img_veredicto_301( 404 ) ); // el servidor dice que no existe sin pasar por WordPress
 	igual( 'no', seos_img_veredicto_301( 200 ) ); // sirve otra cosa: la petición no llega a la 301
 	igual( 'desconocido', seos_img_veredicto_301( 302 ) ); // un inicio de sesión o un proxy por medio

@@ -287,12 +287,19 @@ add_action( 'wp_ajax_seos_img_ver_previa', function () {
 	exit;
 } );
 
-/* Restaurar en dos pasos: subir el ZIP (se guarda aparte y se describe lo
- * que haría) y confirmar (se aplica y se borra el ZIP del servidor). */
+/* Restaurar en pasos: subir el ZIP (se guarda aparte y se describe lo que
+ * haría), aplicar imagen a imagen (una por petición, con su id) y
+ * terminar (se borra el ZIP del servidor). */
 add_action( 'wp_ajax_seos_img_restaurar', function () {
 	seos_img_ajax_admin();
-	@set_time_limit( 300 ); // phpcs:ignore
+	@set_time_limit( 120 ); // phpcs:ignore
 	$k = 'seos_img_restaurar_' . get_current_user_id();
+	if ( ! empty( $_POST['terminar'] ) ) {
+		$ruta = get_transient( $k );
+		if ( $ruta && is_file( $ruta ) ) @unlink( $ruta ); // phpcs:ignore
+		delete_transient( $k );
+		wp_send_json_success( array( 'terminada' => true ) );
+	}
 	if ( empty( $_POST['aplicar'] ) ) {
 		if ( empty( $_FILES['zip']['tmp_name'] ) || ! is_uploaded_file( $_FILES['zip']['tmp_name'] ) ) {
 			wp_send_json_error( array( 'msg' => __( 'No ha llegado el ZIP. Si pesa mucho, puede que pase del límite de subida del servidor.', 'tidy-seo' ) ) );
@@ -306,9 +313,10 @@ add_action( 'wp_ajax_seos_img_restaurar', function () {
 	} else {
 		$ruta = get_transient( $k );
 		if ( ! $ruta || ! is_file( $ruta ) ) wp_send_json_error( array( 'msg' => __( 'El ZIP ha caducado: vuelve a subirlo.', 'tidy-seo' ) ) );
-		$r = seos_img_restaurar( $ruta, true, ! empty( $_POST['forzar'] ) );
-		@unlink( $ruta ); // phpcs:ignore
-		delete_transient( $k );
+		$id = (int) ( $_POST['id'] ?? 0 );
+		if ( ! $id ) wp_send_json_error( array( 'msg' => __( 'Falta la imagen que restaurar.', 'tidy-seo' ) ) );
+		$r = seos_img_restaurar( $ruta, true, ! empty( $_POST['forzar'] ), $id );
+		if ( ! $r['dominio_ok'] && empty( $_POST['forzar'] ) ) wp_send_json_error( array( 'msg' => __( 'Esta copia es de otra web: marca «Restaurar igualmente».', 'tidy-seo' ) ) );
 		$r['aplicada'] = true;
 	}
 	if ( $r['error'] ) wp_send_json_error( array( 'msg' => $r['error'] ) );

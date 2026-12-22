@@ -83,7 +83,7 @@ define( 'SEOS_KEEP_DATA', true );
 
 Cuando una imagen pasa a WebP, su JPG o PNG se borra del servidor: al subirla nunca llega a guardarse, y en las ya publicadas se borra al final de la conversión, después de que hayas descargado el ZIP de la tanda. Ese ZIP es la única copia de los originales: guárdalo. Si el plugin no consigue comprobar que las redirecciones funcionan en tu servidor, te ofrece conservar los archivos viejos.
 
-Las 301 de las URLs viejas a sus WebP se guardan en la tabla `{prefix}seos_img_redirects` y las sirve el plugin. Si lo desactivas o apagas el módulo Imágenes, dejan de servirse y esas URLs dan 404 (al borrar el plugin, además, se borra la tabla). Las referencias del contenido ya apuntan a los WebP, así que solo afecta a enlaces de fuera de la web y a Google mientras no haya vuelto a rastrear.
+Las 301 de las URLs viejas a sus WebP se guardan en la tabla `{prefix}seos_img_redirects` y las sirve el plugin, también con el módulo Imágenes apagado. Si desactivas el plugin, dejan de servirse y esas URLs dan 404 (al borrarlo, además, se borra la tabla). Las referencias del contenido ya apuntan a los WebP, así que solo afecta a enlaces de fuera de la web y a Google mientras no haya vuelto a rastrear.
 
 ### ¿Por qué `seos_`?
 

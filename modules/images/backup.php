@@ -100,6 +100,7 @@ function seos_img_zip_crear( $ids, $tanda ) {
 			'attached_file' => (string) get_post_meta( $id, '_wp_attached_file', true ),
 			'metadata'      => wp_get_attachment_metadata( $id ),
 			'mime'          => (string) get_post_mime_type( $id ),
+			'tanda_anterior' => (string) get_post_meta( $id, '_seos_img_tanda', true ),
 			'archivos'      => $archivos,
 		);
 	}
@@ -219,7 +220,7 @@ function seos_img_comprobar_301( $url_vieja, $archivo_viejo ) {
 	$r = wp_remote_head( $url_vieja, array( 'redirection' => 0, 'timeout' => 8, 'sslverify' => false ) );
 	if ( $movido ) @rename( $apartado, $archivo_viejo ); // phpcs:ignore
 	if ( is_wp_error( $r ) ) return 'desconocido';
-	return seos_img_veredicto_301( wp_remote_retrieve_response_code( $r ) );
+	return seos_img_veredicto_301( wp_remote_retrieve_response_code( $r ), wp_remote_retrieve_header( $r, 'x-redirect-by' ) );
 }
 
 /* ── Convertir una imagen publicada ────────────────────────── */
@@ -259,6 +260,19 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
 		return $r;
 	}
 
+	/* Las traducciones de WPML o Polylang (y algunos duplicadores) son otras
+	 * entradas de Medios con el mismo archivo: borrarlo las dejaría sin él. */
+	global $wpdb;
+	$otras = (int) $wpdb->get_var( $wpdb->prepare(
+		"SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s AND post_id <> %d",
+		(string) get_post_meta( $id, '_wp_attached_file', true ), $id
+	) );
+	if ( $otras ) {
+		$r['estado']   = 'omitida';
+		$r['avisos'][] = sprintf( _n( 'Otra entrada de Medios usa el mismo archivo (por ejemplo una traducción de WPML o Polylang): no se convierte para no dejarla sin imagen.', 'Otras %d entradas de Medios usan el mismo archivo (por ejemplo traducciones de WPML o Polylang): no se convierte para no dejarlas sin imagen.', $otras, 'tidy-seo' ), $otras );
+		return $r;
+	}
+
 	$set    = seos_img_settings();
 	$forzar = array_intersect_key( (array) ( $o['forzar'] ?? array() ), array( 'calidad' => 1, 'lado_max' => 1 ) );
 	if ( ! $forzar && seos_img_debe_tocar( $mime, (int) filesize( $file ), (int) ( $meta['width'] ?? 0 ), (int) ( $meta['height'] ?? 0 ), $set ) === 'no' ) {
@@ -292,13 +306,16 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
 		$bak[ $v ] = $c;
 	}
 	$attached_antes = get_post_meta( $id, '_wp_attached_file', true );
+	/* La marca de la tanda va antes del primer cambio: si PHP muere a mitad
+	 * (memoria, tiempo), el ZIP de esta tanda podrá restaurarla. */
+	$tanda_antes = (string) get_post_meta( $id, '_seos_img_tanda', true );
+	update_post_meta( $id, '_seos_img_tanda', $tanda );
 	$dir     = dirname( $file );
 	$nuevo   = $mime === 'image/webp' ? $file : $dir . '/' . wp_unique_filename( $dir, seos_img_nombre_webp( basename( $file ) ) );
 	$creados = array();
 	$deshacer = array();
 	$mapa    = array();
 	$bd      = array( 'opciones' => array(), 'objetos' => 0 );
-	global $wpdb;
 
 	try {
 		if ( $nuevo === $file ) @unlink( $file ); // phpcs:ignore -- en Windows rename() no pisa
@@ -319,7 +336,7 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
 		$deshacer = $bd['deshacer'];
 		foreach ( seos_img_pares_redirect( $mapa ) as $src => $dst ) seos_img_redirect_guardar( $src, $dst, $id, $tanda );
 		if ( $wpdb->last_error ) throw new Exception( $wpdb->last_error );
-	} catch ( Exception $e ) {
+	} catch ( Throwable $e ) { // también los TypeError de filtros de otros plugins
 		seos_img_deshacer_bd( $deshacer );
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . seos_img_redirects_tabla() . ' WHERE attachment_id = %d AND tanda = %s', $id, $tanda ) ); // phpcs:ignore
 		foreach ( $creados as $c ) if ( ! isset( $bak[ $c ] ) ) @unlink( $c ); // phpcs:ignore
@@ -328,6 +345,8 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
 		update_post_meta( $id, '_wp_attached_file', $attached_antes );
 		wp_update_attachment_metadata( $id, $meta );
 		seos_img_set_mime( $id, $mime );
+		if ( $tanda_antes === '' ) delete_post_meta( $id, '_seos_img_tanda' );
+		else update_post_meta( $id, '_seos_img_tanda', $tanda_antes );
 		$r['avisos'][] = sprintf( __( 'No se ha cambiado nada: %s', 'tidy-seo' ), $e->getMessage() );
 		return $r;
 	}
@@ -336,9 +355,9 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
 	$conservar = ! empty( $o['conservar_viejos'] );
 	$pares     = seos_img_pares_redirect( $mapa );
 	if ( ! $conservar && $pares && ! empty( $o['comprobar'] ) ) {
-		reset( $pares );
-		$r['comprobacion'] = seos_img_comprobar_301( seos_img_url_de_ruta( key( $pares ) ), $file );
-		if ( $r['comprobacion'] !== 'ok' ) $conservar = true;
+		$prueba = seos_img_par_a_comprobar( $pares, seos_img_base_path(), seos_img_basedir(), $viejos, $creados );
+		$r['comprobacion'] = $prueba ? seos_img_comprobar_301( seos_img_url_de_ruta( $prueba[0] ), $prueba[1] ) : '';
+		if ( $r['comprobacion'] !== 'ok' && $r['comprobacion'] !== '' ) $conservar = true;
 	}
 	if ( $conservar ) {
 		if ( $pares ) $r['avisos'][] = __( 'Se conservan los archivos viejos: sus URLs siguen sirviendo la imagen de antes.', 'tidy-seo' );
@@ -366,8 +385,9 @@ function seos_img_convertir( $id, $tanda, $o = array() ) {
  * su tanda. Solo restaura una imagen si su último cambio es de esta tanda
  * (así se deshace en orden). Sin $aplicar describe lo que haría.
  * Devuelve dominio_ok, web, tanda, fecha, restauradas (ids), saltadas
- * (id => motivo) y error. */
-function seos_img_restaurar( $ruta_zip, $aplicar, $forzar_dominio ) {
+ * (id => motivo) y error. Con $solo (un id) aplica solo esa imagen: así
+ * se restaura una por petición, como se convierte. */
+function seos_img_restaurar( $ruta_zip, $aplicar, $forzar_dominio, $solo = 0 ) {
 	$res = array( 'dominio_ok' => true, 'web' => '', 'tanda' => '', 'fecha' => '', 'restauradas' => array(), 'saltadas' => array(), 'error' => '' );
 	if ( ! class_exists( 'ZipArchive' ) ) { $res['error'] = __( 'El servidor no tiene ZipArchive.', 'tidy-seo' ); return $res; }
 	$zip = new ZipArchive();
@@ -390,10 +410,12 @@ function seos_img_restaurar( $ruta_zip, $aplicar, $forzar_dominio ) {
 
 	foreach ( $man['imagenes'] as $img ) {
 		$id = (int) ( $img['id'] ?? 0 );
+		if ( $solo && $id !== (int) $solo ) continue;
 		if ( ! $id || get_post_type( $id ) !== 'attachment' ) { $res['saltadas'][ $id ] = __( 'Ya no está en la biblioteca.', 'tidy-seo' ); continue; }
-		$ultima = (string) get_post_meta( $id, '_seos_img_tanda', true );
-		if ( $ultima === '' ) { $res['saltadas'][ $id ] = __( 'No se cambió en esta tanda.', 'tidy-seo' ); continue; }
-		if ( $ultima !== $res['tanda'] ) { $res['saltadas'][ $id ] = __( 'Su último cambio es de otra copia: restaura antes esa.', 'tidy-seo' ); continue; }
+		$anterior = array_key_exists( 'tanda_anterior', $img ) ? sanitize_key( (string) $img['tanda_anterior'] ) : null;
+		$motivo   = seos_img_motivo_restaurar( get_post_meta( $id, '_seos_img_tanda', true ), $res['tanda'], $anterior );
+		if ( $motivo === 'sin_cambio' ) { $res['saltadas'][ $id ] = __( 'No se cambió en esta tanda.', 'tidy-seo' ); continue; }
+		if ( $motivo === 'otra' ) { $res['saltadas'][ $id ] = __( 'Después se cambió en otra tanda: restaura antes la copia de esa.', 'tidy-seo' ); continue; }
 		$destinos = array();
 		foreach ( (array) ( $img['archivos'] ?? array() ) as $rel ) {
 			$d = seos_img_ruta_segura( (string) $rel, $base );
@@ -418,8 +440,13 @@ function seos_img_restaurar( $ruta_zip, $aplicar, $forzar_dominio ) {
 		wp_update_attachment_metadata( $id, $img['metadata'] );
 		seos_img_set_mime( $id, (string) ( $img['mime'] ?? 'image/jpeg' ) );
 
-		/* Referencias: de los WebP de ahora a los archivos de antes. */
+		/* Referencias: de los WebP de ahora a los archivos de antes. Se suman
+		 * las 301 de esta tanda, por si la conversión se cortó a mitad y los
+		 * metadatos de ahora no dicen ya qué cambió. */
 		$inverso = is_array( $meta_actual ) ? seos_img_mapa_rutas( seos_img_base_path(), $meta_actual, $img['metadata'] ) : array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT source, target FROM {$tabla} WHERE attachment_id = %d AND tanda = %s", $id, $res['tanda'] ) ) as $fila ) { // phpcs:ignore
+			if ( ! isset( $inverso[ $fila->target ] ) && $fila->target !== $fila->source ) $inverso[ $fila->target ] = $fila->source;
+		}
 		seos_img_reemplazar_en_bd( $inverso );
 
 		$restaurados = array_values( $destinos );
@@ -437,7 +464,10 @@ function seos_img_restaurar( $ruta_zip, $aplicar, $forzar_dominio ) {
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$tabla} WHERE source = %s", seos_img_base_path() . '/' . $rel ) ); // phpcs:ignore
 		}
 
-		delete_post_meta( $id, '_seos_img_tanda' );
+		/* Vuelve a la marca de antes de esta tanda: así se puede restaurar
+		 * después la copia anterior. */
+		if ( $anterior ) update_post_meta( $id, '_seos_img_tanda', $anterior );
+		else delete_post_meta( $id, '_seos_img_tanda' );
 		delete_post_meta( $id, '_seos_img_no_llega' );
 		seos_img_analyze( $id );
 		$res['restauradas'][] = $id;

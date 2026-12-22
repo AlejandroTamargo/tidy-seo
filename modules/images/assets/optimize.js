@@ -349,17 +349,37 @@
 				}
 				boton.addEventListener( 'click', function () {
 					boton.disabled = true;
-					out.appendChild( el( 'p', {}, T.leyendo ) );
-					post( { action: 'seos_img_restaurar', aplicar: 1, forzar: forzar && forzar.checked ? 1 : 0 } ).then( function ( r ) {
+					var progreso = el( 'p', { 'aria-live': 'polite' }, T.leyendo );
+					out.appendChild( progreso );
+					/* Una imagen por petición: ninguna espera a las demás ni se
+					 * queda a medias si el hosting corta una petición larga. */
+					var ids = d.restauradas.slice();
+					var hechas = [];
+					var saltadas = {};
+					var nombres = d.nombres || {};
+					var acabar = function ( error ) {
+						post( { action: 'seos_img_restaurar', terminar: 1 } ).catch( function () {} );
 						out.innerHTML = '';
-						out.appendChild( el( 'p', { 'class': 'seos-opt-ok' }, fmt( T.restauradas, r.restauradas.length ) ) );
-						var sk = Object.keys( r.saltadas || {} );
+						if ( error ) out.appendChild( el( 'p', { 'class': 'seos-opt-error' }, error ) );
+						out.appendChild( el( 'p', { 'class': 'seos-opt-ok' }, fmt( T.restauradas, hechas.length ) ) );
+						var sk = Object.keys( saltadas );
 						if ( sk.length ) {
 							out.appendChild( el( 'p', {}, T.saltara ) );
-							out.appendChild( lista( sk, r.nombres, r.saltadas ) );
+							out.appendChild( lista( sk, nombres, saltadas ) );
 						}
 						out.appendChild( el( 'a', { 'class': 'button', href: window.location.href }, T.recargar ) );
-					} ).catch( function ( e ) { out.textContent = e.message; } );
+					};
+					var siguiente = function ( k ) {
+						if ( k >= ids.length ) return acabar();
+						progreso.textContent = fmt( T.restaurando, k + 1, ids.length );
+						post( { action: 'seos_img_restaurar', aplicar: 1, id: ids[ k ], forzar: forzar && forzar.checked ? 1 : 0 } ).then( function ( r ) {
+							hechas = hechas.concat( r.restauradas || [] );
+							Object.keys( r.saltadas || {} ).forEach( function ( s ) { saltadas[ s ] = r.saltadas[ s ]; } );
+							Object.keys( r.nombres || {} ).forEach( function ( s ) { nombres[ s ] = r.nombres[ s ]; } );
+							siguiente( k + 1 );
+						} ).catch( function ( e ) { acabar( e.message ); } );
+					};
+					siguiente( 0 );
 				} );
 				out.appendChild( boton );
 			} ).catch( function ( e ) {

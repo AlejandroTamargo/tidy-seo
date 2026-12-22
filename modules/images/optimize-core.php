@@ -144,6 +144,9 @@ function seos_img_mapa_rutas( $base_path, $meta_viejo, $meta_nuevo ) {
 		if ( $viejo === $nuevo_r ) { unset( $mapa[ $viejo ] ); continue; }
 		$cv = $codificar( $viejo );
 		if ( $cv !== $viejo && ! isset( $mapa[ $cv ] ) ) $mapa[ $cv ] = $codificar( $nuevo_r );
+		/* La que deja esc_url: espacios en %20 y tildes tal cual. */
+		$ce = str_replace( ' ', '%20', $viejo );
+		if ( $ce !== $viejo && ! isset( $mapa[ $ce ] ) ) $mapa[ $ce ] = str_replace( ' ', '%20', $nuevo_r );
 	}
 	return $mapa;
 }
@@ -166,6 +169,8 @@ function seos_img_patrones( $mapa, $base_path ) {
 		$out[] = $t;
 		$e = str_replace( '/', '\/', $t );
 		if ( $e !== $t ) $out[] = $e;
+		$j = seos_img_json_forma( $t );
+		if ( $j !== '' ) $out[] = $j;
 	}
 	return array_values( array_unique( $out ) );
 }
@@ -222,9 +227,7 @@ function seos_img_reemplazar_valor( $valor, $mapa ) {
 		}
 	}
 
-	$escapado = array();
-	foreach ( $mapa as $k => $v ) $escapado[ str_replace( '/', '\/', $k ) ] = str_replace( '/', '\/', $v );
-	$nuevo = strtr( strtr( $valor, $mapa ), $escapado );
+	$nuevo = strtr( strtr( $valor, $mapa ), seos_img_mapa_escapado( $mapa ) );
 	return array( $nuevo, $nuevo !== $valor, false );
 }
 
@@ -244,8 +247,8 @@ function seos_img_reemplazar_datos( $datos, $mapa ) {
 
 /* ¿Aparece alguna ruta vieja del mapa (normal o escapada) en el texto? */
 function seos_img_contiene_ruta( $texto, $mapa ) {
-	foreach ( array_keys( $mapa ) as $k ) {
-		if ( strpos( $texto, $k ) !== false || strpos( $texto, str_replace( '/', '\/', $k ) ) !== false ) return true;
+	foreach ( array_merge( array_keys( $mapa ), array_keys( seos_img_mapa_escapado( $mapa ) ) ) as $k ) {
+		if ( strpos( $texto, (string) $k ) !== false ) return true;
 	}
 	return false;
 }
@@ -315,15 +318,56 @@ function seos_img_ruta_imagen( $uri, $base_path ) {
 	return $ruta;
 }
 
-/* Qué dice la respuesta a la URL vieja con su archivo apartado. 301: la
- * redirección llega. 200 o 404: responde el servidor sin pasar por
- * WordPress, así que la 301 nunca llegaría. Cualquier otra cosa (un inicio
- * de sesión, un proxy, un error) no prueba nada: no se sabe. */
-function seos_img_veredicto_301( $codigo ) {
+/* Qué dice la respuesta a la URL vieja con su archivo apartado. Una 301
+ * nuestra (X-Redirect-By: Tidy SEO): la redirección llega. 200 o 404:
+ * responde el servidor sin pasar por WordPress, así que la 301 nunca
+ * llegaría. Cualquier otra cosa (una 301 de http a https o de otro plugin,
+ * un inicio de sesión, un proxy, un error) no prueba nada: no se sabe. */
+function seos_img_veredicto_301( $codigo, $redirigido_por = '' ) {
 	$codigo = (int) $codigo;
-	if ( $codigo === 301 ) return 'ok';
+	if ( $codigo === 301 && trim( (string) $redirigido_por ) === 'Tidy SEO' ) return 'ok';
 	if ( $codigo === 200 || $codigo === 404 ) return 'no';
 	return 'desconocido';
+}
+
+/* Con qué URL y qué archivo se prueba la 301: el primer par cuyo archivo
+ * viejo se va a borrar (está entre los viejos y no entre los creados). Se
+ * aparta ese mismo archivo, no el principal: en un WebP recomprimido en su
+ * sitio el principal no cambia de nombre y no está en el mapa.
+ * Devuelve [ ruta desde la raíz de la web, archivo ] o null. */
+function seos_img_par_a_comprobar( $pares, $base_path, $basedir, $viejos, $creados ) {
+	$base   = rtrim( (string) $base_path, '/' ) . '/';
+	$dir    = rtrim( str_replace( '\\', '/', (string) $basedir ), '/' ) . '/';
+	$norm   = function ( $a ) { return str_replace( '\\', '/', (string) $a ); };
+	$viejos = array_map( $norm, (array) $viejos );
+	$creados = array_map( $norm, (array) $creados );
+	foreach ( array_keys( (array) $pares ) as $ruta ) {
+		if ( strpos( $ruta, $base ) !== 0 ) continue;
+		$archivo = $dir . substr( $ruta, strlen( $base ) );
+		if ( in_array( $archivo, $viejos, true ) && ! in_array( $archivo, $creados, true ) ) return array( $ruta, $archivo );
+	}
+	return null;
+}
+
+/* Una ruta tal como queda dentro de un JSON de json_encode sin opciones:
+ * barras «\/» y lo que no es ASCII como «ñ». '' si no se puede. */
+function seos_img_json_forma( $s ) {
+	$j = json_encode( (string) $s );
+	return is_string( $j ) ? substr( $j, 1, -1 ) : '';
+}
+
+/* Las formas con barras escapadas en que puede aparecer cada par del mapa
+ * dentro de un JSON: «\/» con el texto tal cual y, si lleva tildes,
+ * también con «ñ». */
+function seos_img_mapa_escapado( $mapa ) {
+	$out = array();
+	foreach ( $mapa as $k => $v ) {
+		$out[ str_replace( '/', '\/', $k ) ] = str_replace( '/', '\/', $v );
+		$jk = seos_img_json_forma( $k );
+		$jv = seos_img_json_forma( $v );
+		if ( $jk !== '' && $jv !== '' && ! isset( $out[ $jk ] ) ) $out[ $jk ] = $jv;
+	}
+	return $out;
 }
 
 /* Los navegadores guardan una 301 sin fecha de caducidad. Con un día como
@@ -331,4 +375,17 @@ function seos_img_veredicto_301( $codigo ) {
  * WebP que ya no existe. A Google no le cambia nada. */
 function seos_img_cabecera_cache_301() {
 	return 'Cache-Control: public, max-age=86400';
+}
+
+/* Qué hacer con una imagen de una copia al restaurarla. '' : su último
+ * cambio es de esta copia, se restaura. 'sin_cambio': no se cambió en esta
+ * tanda (nunca se tocó, o se omitió y sigue con la marca de la anterior).
+ * 'otra': después se cambió en otra tanda, que hay que restaurar antes.
+ * $anterior es la tanda que tenía al hacer la copia (null en copias viejas). */
+function seos_img_motivo_restaurar( $ultima, $tanda, $anterior ) {
+	$ultima = (string) $ultima;
+	if ( $ultima === (string) $tanda ) return '';
+	if ( $ultima === '' ) return 'sin_cambio';
+	if ( $anterior !== null && $ultima === (string) $anterior ) return 'sin_cambio';
+	return 'otra';
 }
