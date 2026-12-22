@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 define( 'SEOS_IMG_URL', SEOS_URL . 'modules/images/' );
 
+require_once __DIR__ . '/optimize-core.php';
+
 if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
 /* kb_aviso es el «peso máximo»: el aviso «Pesada» y el objetivo al
