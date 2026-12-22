@@ -49,3 +49,18 @@ t( 'nombres nuevos de tamaños', function () {
 	igual( 'foto.webp', seos_img_nombre_webp( 'foto-scaled.jpg' ) );
 	igual( 'mi.foto.webp', seos_img_nombre_webp( 'mi.foto.png' ) );
 } );
+
+t( 'veredicto de la comprobación de 301', function () {
+	igual( 'ok', seos_img_veredicto_301( 301 ) );
+	igual( 'no', seos_img_veredicto_301( 404 ) ); // el servidor dice que no existe sin pasar por WordPress
+	igual( 'no', seos_img_veredicto_301( 200 ) ); // sirve otra cosa: la petición no llega a la 301
+	igual( 'desconocido', seos_img_veredicto_301( 302 ) ); // un inicio de sesión o un proxy por medio
+	igual( 'desconocido', seos_img_veredicto_301( 403 ) );
+	igual( 'desconocido', seos_img_veredicto_301( 500 ) );
+	igual( 'desconocido', seos_img_veredicto_301( 0 ) );
+} );
+
+t( 'las 301 de imágenes caducan en un día en el navegador', function () {
+	// Si se restaura una copia, quien vio la 301 no debe seguir pidiendo un WebP que ya no existe.
+	igual( 'Cache-Control: public, max-age=86400', seos_img_cabecera_cache_301() );
+} );

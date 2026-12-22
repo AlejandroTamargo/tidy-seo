@@ -314,3 +314,21 @@ function seos_img_ruta_imagen( $uri, $base_path ) {
 	if ( ! in_array( strtolower( pathinfo( $ruta, PATHINFO_EXTENSION ) ), seos_img_extensiones(), true ) ) return null;
 	return $ruta;
 }
+
+/* Qué dice la respuesta a la URL vieja con su archivo apartado. 301: la
+ * redirección llega. 200 o 404: responde el servidor sin pasar por
+ * WordPress, así que la 301 nunca llegaría. Cualquier otra cosa (un inicio
+ * de sesión, un proxy, un error) no prueba nada: no se sabe. */
+function seos_img_veredicto_301( $codigo ) {
+	$codigo = (int) $codigo;
+	if ( $codigo === 301 ) return 'ok';
+	if ( $codigo === 200 || $codigo === 404 ) return 'no';
+	return 'desconocido';
+}
+
+/* Los navegadores guardan una 301 sin fecha de caducidad. Con un día como
+ * mucho, si se restaura una copia nadie se queda pidiendo para siempre un
+ * WebP que ya no existe. A Google no le cambia nada. */
+function seos_img_cabecera_cache_301() {
+	return 'Cache-Control: public, max-age=86400';
+}

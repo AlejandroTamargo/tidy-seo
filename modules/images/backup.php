@@ -219,7 +219,7 @@ function seos_img_comprobar_301( $url_vieja, $archivo_viejo ) {
 	$r = wp_remote_head( $url_vieja, array( 'redirection' => 0, 'timeout' => 8, 'sslverify' => false ) );
 	if ( $movido ) @rename( $apartado, $archivo_viejo ); // phpcs:ignore
 	if ( is_wp_error( $r ) ) return 'desconocido';
-	return (int) wp_remote_retrieve_response_code( $r ) === 301 ? 'ok' : 'no';
+	return seos_img_veredicto_301( wp_remote_retrieve_response_code( $r ) );
 }
 
 /* ── Convertir una imagen publicada ────────────────────────── */

@@ -306,6 +306,7 @@ function seos_img_redirect_servir() {
 	$h   = wp_parse_url( home_url() );
 	$url = ( $h['scheme'] ?? 'https' ) . '://' . $h['host'] . ( isset( $h['port'] ) ? ':' . $h['port'] : '' )
 		. implode( '/', array_map( 'rawurlencode', explode( '/', $target ) ) );
+	header( seos_img_cabecera_cache_301() );
 	wp_redirect( $url, 301, 'Tidy SEO' ); // phpcs:ignore -- misma web
 	exit;
 }
