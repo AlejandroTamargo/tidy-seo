@@ -20,7 +20,10 @@ define( 'SEOS_IMG_URL', SEOS_URL . 'modules/images/' );
 require_once __DIR__ . '/optimize-core.php';
 require_once __DIR__ . '/optimize.php';
 
-if ( is_admin() ) require_once __DIR__ . '/admin.php';
+if ( is_admin() ) {
+	require_once __DIR__ . '/admin.php';
+	require_once __DIR__ . '/backup.php';
+}
 
 /* kb_aviso es el «peso máximo»: el aviso «Pesada» y el objetivo al
  * compactar usan el mismo número. calidad y calidad_min son las de WebP:

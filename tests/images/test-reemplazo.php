@@ -90,3 +90,18 @@ t( 'valores que no son texto', function () {
 	igual( null, $nuevo );
 	igual( false, $cambiado );
 } );
+
+t( 'patrones de búsqueda en la base de datos', function () {
+	igual( array( '2024/05/foto', '2024\/05\/foto' ), seos_img_patrones( seos_test_mapa(), '/wp-content/uploads' ) );
+} );
+
+t( 'patrones con espacios', function () {
+	$m = seos_img_mapa_rutas( '/wp-content/uploads', array( 'file' => '2024/05/mi foto.jpg' ), array( 'file' => '2024/05/mi foto.webp' ) );
+	igual( array( '2024/05/mi foto', '2024\/05\/mi foto', '2024/05/mi%20foto', '2024\/05\/mi%20foto' ), seos_img_patrones( $m, '/wp-content/uploads' ) );
+} );
+
+t( 'pares de 301 sin duplicados codificados', function () {
+	$m = seos_img_mapa_rutas( '/wp-content/uploads', array( 'file' => '2024/05/mi foto.jpg' ), array( 'file' => '2024/05/mi foto.webp' ) );
+	igual( array( '/wp-content/uploads/2024/05/mi foto.jpg' => '/wp-content/uploads/2024/05/mi foto.webp' ), seos_img_pares_redirect( $m ) );
+	igual( seos_test_mapa(), seos_img_pares_redirect( seos_test_mapa() ) );
+} );

@@ -148,6 +148,40 @@ function seos_img_mapa_rutas( $base_path, $meta_viejo, $meta_nuevo ) {
 	return $mapa;
 }
 
+/* Trozos de texto para buscar en la base de datos las filas que pueden
+ * llevar alguna ruta del mapa (LIKE '%trozo%'): carpeta y nombre base sin
+ * extensión, «-scaled» ni «-300x200», en forma normal y con las barras
+ * escapadas del JSON. Las filas que salen se comprueban luego una a una. */
+function seos_img_patrones( $mapa, $base_path ) {
+	$base   = rtrim( (string) $base_path, '/' ) . '/';
+	$troncos = array();
+	foreach ( array_keys( $mapa ) as $k ) {
+		$rel = strpos( $k, $base ) === 0 ? substr( $k, strlen( $base ) ) : ltrim( $k, '/' );
+		$dir = dirname( $rel );
+		$t   = preg_replace( '/-(scaled|\d+x\d+)$/', '', pathinfo( $rel, PATHINFO_FILENAME ) );
+		$troncos[] = ( $dir === '.' ? '' : $dir . '/' ) . $t;
+	}
+	$out = array();
+	foreach ( array_unique( $troncos ) as $t ) {
+		$out[] = $t;
+		$e = str_replace( '/', '\/', $t );
+		if ( $e !== $t ) $out[] = $e;
+	}
+	return array_values( array_unique( $out ) );
+}
+
+/* Los pares del mapa que llevan 301: sin las formas con %20, que el
+ * servidor decodifica antes de llegar a la tabla. */
+function seos_img_pares_redirect( $mapa ) {
+	$pares = array();
+	foreach ( $mapa as $viejo => $nuevo ) {
+		$plano = rawurldecode( $viejo );
+		if ( $plano !== $viejo && isset( $mapa[ $plano ] ) ) continue;
+		$pares[ $viejo ] = $nuevo;
+	}
+	return $pares;
+}
+
 /* ¿Es un valor serializado por PHP? (como is_serialized de WordPress, sin depender de él) */
 function seos_img_es_serializado( $v ) {
 	if ( ! is_string( $v ) ) return false;
