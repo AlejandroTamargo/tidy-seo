@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 define( 'SEOS_IMG_URL', SEOS_URL . 'modules/images/' );
 
 require_once __DIR__ . '/optimize-core.php';
+require_once __DIR__ . '/optimize.php';
 
 if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
@@ -39,6 +40,7 @@ function seos_img_rules() {
 		'sin_archivo'     => array( 'error', __( 'Falta el archivo', 'tidy-seo' ) ),
 		'sin_alt'         => array( 'error', __( 'Sin texto alternativo (alt)', 'tidy-seo' ) ),
 		'pesada'          => array( 'aviso', __( 'Pesada', 'tidy-seo' ) ),
+		'no_llega'        => array( 'aviso', __( 'No llega al peso máximo', 'tidy-seo' ) ),
 		'alt_nombre'      => array( 'aviso', __( 'El alt es el nombre del archivo', 'tidy-seo' ) ),
 		'grande'          => array( 'aviso', __( 'Demasiado grande', 'tidy-seo' ) ),
 		'formato'         => array( 'aviso', __( 'Formato antiguo (mejor WebP o AVIF)', 'tidy-seo' ) ),
@@ -112,6 +114,9 @@ function seos_img_analyze( $id, $meta = null ) {
 	if ( $i['bytes'] && $kb >= (int) $set['kb_aviso'] ) {
 		$i['issues']['pesada'] = sprintf( __( 'Pesa %s.', 'tidy-seo' ), seos_img_kb( $i['bytes'] ) );
 		if ( $kb >= (int) $set['kb_error'] ) $i['pesada_error'] = true;
+	}
+	if ( get_post_meta( $id, '_seos_img_no_llega', true ) ) {
+		$i['issues']['no_llega'] = __( 'Ya está optimizada, pero ni con la calidad mínima ni reduciéndola llega al peso máximo.', 'tidy-seo' );
 	}
 	if ( max( $i['w'], $i['h'] ) > (int) $set['max_px'] ) {
 		$i['issues']['grande'] = sprintf( __( 'Mide %1$d × %2$d px: ninguna pantalla necesita tanto.', 'tidy-seo' ), $i['w'], $i['h'] );

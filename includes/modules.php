@@ -70,6 +70,8 @@ function seos_modules_registry() {
 			'page'    => 'seo-suite-images',
 			'file'    => 'images/images.php',
 			'default' => true,
+			'activate'  => 'seos_img_activate',
+			'deactivate'=> 'seos_img_deactivate',
 		),
 		'blog-image' => array(
 			'name'    => 'Imagen del blog',
