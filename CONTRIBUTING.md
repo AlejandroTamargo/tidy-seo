@@ -43,6 +43,9 @@ Todos los pull requests los revisa el mantenedor antes de entrar. Puede que pida
 ```bash
 # Que ningún archivo PHP tenga errores de sintaxis
 find . -name "*.php" -print0 | xargs -0 -n1 php -l
+
+# Las pruebas del núcleo (no necesitan WordPress)
+php tests/run.php
 ```
 
 Y prueba a mano lo que toque: activar y desactivar el plugin, encender y apagar el módulo afectado, y mirar el `<head>` de una página con el botón «SEO».

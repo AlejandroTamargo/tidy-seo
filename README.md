@@ -25,6 +25,7 @@ Está pensado para dos cosas que los plugins SEO grandes hacen mal:
 
 - WordPress 6.0 o superior
 - PHP 7.4 o superior (con `mbstring`, `dom` y `openssl`)
+- Para optimizar imágenes: Imagick o GD con soporte WebP, y `ZipArchive` para las copias. La pestaña **Imágenes → Optimizar** dice si tu servidor los tiene; sin ellos no se convierte nada.
 
 ## Instalación
 
@@ -77,6 +78,12 @@ Los datos se guardan en opciones y metadatos con prefijo `seos_` y en tablas pro
 ```php
 define( 'SEOS_KEEP_DATA', true );
 ```
+
+### Imágenes optimizadas
+
+Cuando una imagen pasa a WebP, su JPG o PNG se borra del servidor: al subirla nunca llega a guardarse, y en las ya publicadas se borra al final de la conversión, después de que hayas descargado el ZIP de la tanda. Ese ZIP es la única copia de los originales: guárdalo. Si el plugin no consigue comprobar que las redirecciones funcionan en tu servidor, te ofrece conservar los archivos viejos.
+
+Las 301 de las URLs viejas a sus WebP se guardan en la tabla `{prefix}seos_img_redirects` y las sirve el plugin. Si lo desactivas o apagas el módulo Imágenes, dejan de servirse y esas URLs dan 404 (al borrar el plugin, además, se borra la tabla). Las referencias del contenido ya apuntan a los WebP, así que solo afecta a enlaces de fuera de la web y a Google mientras no haya vuelto a rastrear.
 
 ### ¿Por qué `seos_`?
 
