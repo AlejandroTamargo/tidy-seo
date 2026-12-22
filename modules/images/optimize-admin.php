@@ -3,7 +3,7 @@
  * Imágenes · pestaña «Optimizar», vista estilo Squoosh y sus AJAX.
  *
  * Todo lo que cambia imágenes publicadas o restaura una copia exige
- * manage_options y el nonce seos_img. El flujo por tandas (copia →
+ * manage_options y el nonce seos_img. El flujo (todas las copias →
  * casilla «Tengo la copia» → convertir una imagen por petición) lo lleva
  * assets/optimize.js; el servidor, aun así, se niega a convertir si la
  * copia de esa tanda no se ha descargado (seos_img_convertir).
@@ -122,7 +122,7 @@ function seos_img_tab_optimizar() {
 
 	<div class="seos-opt-restaurar" data-seos-opt-restaurar>
 		<h2><?php esc_html_e( 'Restaurar una copia', 'tidy-seo' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Sube el ZIP que descargaste antes de una tanda: sus imágenes vuelven a estar como antes, con sus archivos, sus referencias en el contenido y sin sus redirecciones. Antes de hacer nada verás qué va a restaurar.', 'tidy-seo' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Sube uno de los ZIP que descargaste antes de compactar: sus imágenes vuelven a estar como antes, con sus archivos, sus referencias en el contenido y sin sus redirecciones. Antes de hacer nada verás qué va a restaurar.', 'tidy-seo' ); ?></p>
 		<p>
 			<input type="file" accept=".zip,application/zip" data-seos-opt-zip>
 			<button type="button" class="button" data-seos-opt-ver-zip><?php esc_html_e( 'Ver qué restaura', 'tidy-seo' ); ?></button>
@@ -222,7 +222,7 @@ add_action( 'wp_ajax_seos_img_zip_tanda', function () {
 	wp_send_json_success( array(
 		'tanda' => $tanda,
 		'url'   => add_query_arg( array( 'action' => 'seos_img_zip', 'tanda' => $tanda, '_wpnonce' => wp_create_nonce( 'seos_img_zip_' . $tanda ) ), admin_url( 'admin-post.php' ) ),
-		'peso'  => seos_img_kb( (int) filesize( $ruta ) ),
+		'bytes' => (int) filesize( $ruta ),
 	) );
 } );
 

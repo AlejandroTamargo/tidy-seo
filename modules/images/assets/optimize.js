@@ -1,9 +1,9 @@
 /**
  * Tidy SEO · Imágenes · Optimizar.
  *
- *   · Flujo por tandas: para cada tanda, primero su ZIP de copia; la casilla
- *     «Tengo la copia» solo se activa tras pulsar la descarga, y «Seguir»
- *     solo con la casilla marcada. Después, una imagen por petición. Si la
+ *   · Flujo: se descargan seguidas todas las copias (un ZIP por tanda, para
+ *     que cada uno quepa al restaurar), se confirma una vez que están
+ *     guardadas y se convierten todas, una imagen por petición. Si la
  *     primera comprobación dice que las 301 no llegan, se para y pregunta.
  *   · Vista estilo Squoosh: antes y después con un divisor, calidad y lado,
  *     y «Aplicar» (el mismo flujo con una sola imagen).
@@ -52,7 +52,7 @@
 		return bytes >= 1048576 ? ( bytes / 1048576 ).toFixed( 1 ).replace( '.', ',' ) + ' MB' : Math.max( 1, Math.round( bytes / 1024 ) ) + ' KB';
 	}
 
-	/* ── Flujo por tandas ─────────────────────────────────── */
+	/* ── Copias y conversión ──────────────────────────────── */
 
 	/* ids: imágenes · caja: dónde se pinta · extra: calidad/lado (Squoosh) */
 	function flujo( ids, caja, extra, alAcabar ) {
@@ -68,8 +68,10 @@
 
 		var tot = { antes: 0, despues: 0, hecha: 0, no_llega: 0, omitida: 0, fallida: 0 };
 		var conservar = false;
+		var comprobado = false; // ya se ha probado que las 301 llegan
 		var tandas = [];
 		var grandes = [];
+		var cola = []; // { id, tanda }: lo que ya tiene copia descargada
 
 		function nombre( id ) {
 			var n = document.querySelector( '[data-seos-opt-nombre="' + id + '"]' );
@@ -104,46 +106,68 @@
 			cuerpo.appendChild( el( 'a', { 'class': 'button', href: window.location.href }, T.recargar ) );
 		}
 
-		function tanda( n ) {
-			if ( n >= tandas.length ) return fin();
-			var ids = tandas[ n ];
-			cuerpo.innerHTML = '';
-			estado.textContent = fmt( T.tanda, n + 1, tandas.length, ids.length ) + ' · ' + T.creandoZip;
-			post( { action: 'seos_img_zip_tanda', ids: ids } ).then( function ( z ) {
-				estado.textContent = fmt( T.tanda, n + 1, tandas.length, ids.length );
-				if ( ids.length === 1 && grandes.indexOf( ids[ 0 ] ) !== -1 ) cuerpo.appendChild( el( 'p', { 'class': 'seos-opt-aviso' }, T.grande ) );
-				var fila = el( 'div', { 'class': 'seos-opt-copia' } );
-				var bajar = el( 'a', { 'class': 'button button-primary', href: z.url }, fmt( T.descargar, z.peso ) );
-				var lab = el( 'label' );
-				var chk = el( 'input', { type: 'checkbox', disabled: 'disabled' } );
-				lab.appendChild( chk );
-				lab.appendChild( document.createTextNode( ' ' + T.tengoCopia ) );
-				var seguir = el( 'button', { type: 'button', 'class': 'button', disabled: 'disabled' }, T.seguir );
-				bajar.addEventListener( 'click', function () {
-					setTimeout( function () { chk.disabled = false; }, 800 );
+		/* Descarga la copia entera antes de guardarla: si llega cortada, aquí
+		 * se para y no se ha cambiado nada. */
+		function bajar( z ) {
+			var nombreZip = 'tidy-seo-copia-' + z.tanda + '.zip';
+			return fetch( z.url, { credentials: 'same-origin' } ).then( function ( r ) {
+				if ( ! r.ok ) throw new Error( T.copiaMal );
+				var m = /filename="([^"]+)"/.exec( r.headers.get( 'Content-Disposition' ) || '' );
+				if ( m ) nombreZip = m[ 1 ];
+				return r.blob();
+			} ).then( function ( b ) {
+				if ( b.size !== z.bytes ) throw new Error( T.copiaMal );
+				var url = URL.createObjectURL( b );
+				var a = el( 'a', { href: url, download: nombreZip } );
+				document.body.appendChild( a );
+				a.click();
+				a.remove();
+				setTimeout( function () { URL.revokeObjectURL( url ); }, 60000 );
+			} );
+		}
+
+		function copia( n ) {
+			if ( n >= tandas.length ) return confirmar();
+			estado.textContent = fmt( T.copia, n + 1, tandas.length );
+			post( { action: 'seos_img_zip_tanda', ids: tandas[ n ] } ).then( function ( z ) {
+				return bajar( z ).then( function () {
+					tandas[ n ].forEach( function ( id ) { cola.push( { id: id, tanda: z.tanda } ); } );
+					copia( n + 1 );
 				} );
-				chk.addEventListener( 'change', function () { seguir.disabled = ! chk.checked; } );
-				seguir.addEventListener( 'click', function () {
-					cuerpo.innerHTML = '';
-					convertir( ids, 0, z.tanda, false, function () { tanda( n + 1 ); } );
-				} );
-				fila.appendChild( bajar );
-				fila.appendChild( lab );
-				fila.appendChild( seguir );
-				cuerpo.appendChild( fila );
 			} ).catch( error );
 		}
 
-		/* Una imagen por petición. «comprobado»: ya se ha probado en esta
-		 * tanda que las 301 llegan (se prueba con la primera que las crea). */
-		function convertir( ids, k, idTanda, comprobado, siguiente ) {
-			if ( k >= ids.length ) return siguiente();
-			estado.textContent = fmt( T.convirtiendo, k + 1, ids.length );
-			var datos = { action: 'seos_img_convertir_una', id: ids[ k ], tanda: idTanda, comprobar: ( comprobado || conservar ) ? 0 : 1, conservar: conservar ? 1 : 0 };
+		/* El navegador no dice si ha guardado los archivos (puede bloquear las
+		 * descargas múltiples): lo confirma la persona, una sola vez. */
+		function confirmar() {
+			cuerpo.innerHTML = '';
+			estado.textContent = fmt( T.copiasListas, tandas.length );
+			if ( grandes.length ) cuerpo.appendChild( el( 'p', { 'class': 'seos-opt-aviso' }, fmt( T.grande, grandes.map( nombre ).join( ', ' ) ) ) );
+			var fila = el( 'div', { 'class': 'seos-opt-copia' } );
+			var lab = el( 'label' );
+			var chk = el( 'input', { type: 'checkbox' } );
+			lab.appendChild( chk );
+			lab.appendChild( document.createTextNode( ' ' + T.tengoCopia ) );
+			var seguir = el( 'button', { type: 'button', 'class': 'button button-primary', disabled: 'disabled' }, fmt( T.compactar, cola.length ) );
+			chk.addEventListener( 'change', function () { seguir.disabled = ! chk.checked; } );
+			seguir.addEventListener( 'click', function () {
+				cuerpo.innerHTML = '';
+				convertir( 0 );
+			} );
+			fila.appendChild( lab );
+			fila.appendChild( seguir );
+			cuerpo.appendChild( fila );
+		}
+
+		/* Una imagen por petición, hasta acabar la cola. */
+		function convertir( k ) {
+			if ( k >= cola.length ) return fin();
+			estado.textContent = fmt( T.convirtiendo, k + 1, cola.length );
+			var datos = { action: 'seos_img_convertir_una', id: cola[ k ].id, tanda: cola[ k ].tanda, comprobar: ( comprobado || conservar ) ? 0 : 1, conservar: conservar ? 1 : 0 };
 			if ( extra.calidad ) datos.calidad = extra.calidad;
 			if ( extra.lado ) datos.lado = extra.lado;
 			post( datos ).then( function ( r ) {
-				apuntar( ids[ k ], r );
+				apuntar( cola[ k ].id, r );
 				if ( r.comprobacion ) comprobado = true;
 				if ( r.comprobacion && r.comprobacion !== 'ok' && ! conservar ) {
 					cuerpo.innerHTML = '';
@@ -153,7 +177,7 @@
 					si.addEventListener( 'click', function () {
 						conservar = true;
 						cuerpo.innerHTML = '';
-						convertir( ids, k + 1, idTanda, true, siguiente );
+						convertir( k + 1 );
 					} );
 					no.addEventListener( 'click', fin );
 					cuerpo.appendChild( si );
@@ -161,14 +185,15 @@
 					cuerpo.appendChild( no );
 					return;
 				}
-				convertir( ids, k + 1, idTanda, comprobado, siguiente );
+				convertir( k + 1 );
 			} ).catch( error );
 		}
 
 		post( { action: 'seos_img_preparar', ids: ids } ).then( function ( d ) {
 			tandas = d.tandas || [];
 			grandes = d.grandes || [];
-			tanda( 0 );
+			cuerpo.appendChild( el( 'p', { 'class': 'seos-img-gris' }, T.permiteVarias ) );
+			copia( 0 );
 		} ).catch( error );
 	}
 
