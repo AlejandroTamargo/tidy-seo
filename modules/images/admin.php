@@ -84,10 +84,14 @@ add_action( 'wp_ajax_seos_img_alt', function () {
 /* Ajustes (umbrales). */
 add_action( 'admin_init', function () {
 	if ( empty( $_POST['seos_img_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['seos_img_nonce'] ), 'seos_img_ajustes' ) || ! current_user_can( 'manage_options' ) ) return;
+	$calidad = min( 95, max( 40, (int) ( $_POST['calidad'] ?? 82 ) ) );
 	update_option( 'seos_img', array(
-		'kb_aviso' => max( 20, (int) ( $_POST['kb_aviso'] ?? 300 ) ),
-		'kb_error' => max( 50, (int) ( $_POST['kb_error'] ?? 1000 ) ),
-		'max_px'   => max( 500, (int) ( $_POST['max_px'] ?? 2560 ) ),
+		'kb_aviso'    => max( 20, (int) ( $_POST['kb_aviso'] ?? 200 ) ),
+		'kb_error'    => max( 50, (int) ( $_POST['kb_error'] ?? 1000 ) ),
+		'max_px'      => max( 500, (int) ( $_POST['max_px'] ?? 2560 ) ),
+		'calidad'     => $calidad,
+		'calidad_min' => min( $calidad, max( 30, (int) ( $_POST['calidad_min'] ?? 60 ) ) ),
+		'auto_subida' => empty( $_POST['auto_subida'] ) ? 0 : 1,
 	), false );
 	wp_safe_redirect( admin_url( 'admin.php?page=seo-suite-images&reanalizar=1' ) );
 	exit;
@@ -268,9 +272,12 @@ function seos_img_tab_biblioteca() {
 			<summary><?php esc_html_e( 'Umbrales', 'tidy-seo' ); ?></summary>
 			<form method="post">
 				<?php wp_nonce_field( 'seos_img_ajustes', 'seos_img_nonce' ); ?>
-				<label><?php esc_html_e( 'Avisar desde', 'tidy-seo' ); ?> <input type="number" name="kb_aviso" class="small-text" value="<?php echo (int) $set['kb_aviso']; ?>"> KB</label>
+				<label><?php esc_html_e( 'Peso máximo', 'tidy-seo' ); ?> <input type="number" name="kb_aviso" class="small-text" value="<?php echo (int) $set['kb_aviso']; ?>"> KB</label>
 				<label><?php esc_html_e( 'Error desde', 'tidy-seo' ); ?> <input type="number" name="kb_error" class="small-text" value="<?php echo (int) $set['kb_error']; ?>"> KB</label>
 				<label><?php esc_html_e( 'Lado máximo', 'tidy-seo' ); ?> <input type="number" name="max_px" class="small-text" value="<?php echo (int) $set['max_px']; ?>"> px</label>
+				<label><?php esc_html_e( 'Calidad WebP', 'tidy-seo' ); ?> <input type="number" name="calidad" class="small-text" min="40" max="95" value="<?php echo (int) $set['calidad']; ?>"></label>
+				<label><?php esc_html_e( 'Calidad mínima', 'tidy-seo' ); ?> <input type="number" name="calidad_min" class="small-text" min="30" max="95" value="<?php echo (int) $set['calidad_min']; ?>"></label>
+				<label><input type="checkbox" name="auto_subida" value="1" <?php checked( $set['auto_subida'], 1 ); ?>> <?php esc_html_e( 'Optimizar al subir', 'tidy-seo' ); ?></label>
 				<button class="button"><?php esc_html_e( 'Guardar y volver a analizar', 'tidy-seo' ); ?></button>
 			</form>
 		</details>

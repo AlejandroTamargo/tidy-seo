@@ -19,9 +19,16 @@ define( 'SEOS_IMG_URL', SEOS_URL . 'modules/images/' );
 
 if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
+/* kb_aviso es el «peso máximo»: el aviso «Pesada» y el objetivo al
+ * compactar usan el mismo número. calidad y calidad_min son las de WebP:
+ * se empieza en calidad y no se baja de calidad_min para llegar al peso. */
 function seos_img_settings() {
-	$s = get_option( 'seos_img', array() );
-	return array_merge( array( 'kb_aviso' => 300, 'kb_error' => 1000, 'max_px' => 2560 ), is_array( $s ) ? $s : array() );
+	$s   = get_option( 'seos_img', array() );
+	$set = array_merge(
+		array( 'kb_aviso' => 200, 'kb_error' => 1000, 'max_px' => 2560, 'calidad' => 82, 'calidad_min' => 60, 'auto_subida' => 1 ),
+		is_array( $s ) ? $s : array()
+	);
+	return array_map( 'intval', $set );
 }
 
 /* Qué es cada problema: gravedad y título. */
