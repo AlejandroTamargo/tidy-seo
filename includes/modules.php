@@ -65,7 +65,7 @@ function seos_modules_registry() {
 		),
 		'images' => array(
 			'name'    => 'Imágenes',
-			'desc'    => 'El peso, las dimensiones, el formato, el alt y los metadatos (también la ubicación GPS) de cada imagen de la biblioteca, con el alt editable en la propia lista, y las imágenes de cada página sin alt o sin width y height.',
+			'desc'    => 'El peso, las dimensiones, el formato, el alt y los metadatos (también la ubicación GPS) de cada imagen de la biblioteca, con el alt editable en la propia lista, y las imágenes de cada página sin alt o sin width y height. Optimiza: WebP y peso máximo al subir, y compactar las ya publicadas por tandas, con copia en ZIP para volver atrás.',
 			'icon'    => 'dashicons-format-image',
 			'page'    => 'seo-suite-images',
 			'file'    => 'images/images.php',

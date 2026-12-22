@@ -5,6 +5,8 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+require_once __DIR__ . '/optimize-admin.php';
+
 add_action( 'admin_menu', function () {
 	add_submenu_page( 'seo-suite', __( 'Imágenes', 'tidy-seo' ), __( 'Imágenes', 'tidy-seo' ), 'upload_files', 'seo-suite-images', 'seos_img_page' );
 }, 24 );
@@ -22,6 +24,49 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 			'hecho'      => __( 'Hecho. Recargando…', 'tidy-seo' ),
 			'guardado'   => __( 'Guardado', 'tidy-seo' ),
 			'error'      => __( 'No se ha podido guardar', 'tidy-seo' ),
+		),
+	) );
+	if ( ! current_user_can( 'manage_options' ) ) return;
+	wp_enqueue_style( 'seos-img-opt', SEOS_IMG_URL . 'assets/optimize.css', array( 'seos-images' ), SEOS_VERSION );
+	wp_enqueue_script( 'seos-img-opt', SEOS_IMG_URL . 'assets/optimize.js', array( 'seos-images' ), SEOS_VERSION, true );
+	wp_localize_script( 'seos-img-opt', 'seosOpt', array(
+		't' => array(
+			'nada'         => __( 'Marca al menos una imagen.', 'tidy-seo' ),
+			'seleccion'    => __( '%d seleccionadas', 'tidy-seo' ),
+			'preparando'   => __( 'Preparando…', 'tidy-seo' ),
+			'tanda'        => __( 'Tanda %1$d de %2$d · %3$d imágenes', 'tidy-seo' ),
+			'creandoZip'   => __( 'Creando la copia…', 'tidy-seo' ),
+			'descargar'    => __( 'Descargar copia (%s)', 'tidy-seo' ),
+			'tengoCopia'   => __( 'Tengo la copia guardada en mi ordenador', 'tidy-seo' ),
+			'seguir'       => __( 'Seguir', 'tidy-seo' ),
+			'convirtiendo' => __( 'Convirtiendo %1$d de %2$d…', 'tidy-seo' ),
+			'grande'       => __( 'Esta imagen sola pasa del límite de subida del servidor: puede que su copia no se pueda volver a subir.', 'tidy-seo' ),
+			'no301'        => __( 'Tu servidor no deja llegar a WordPress las imágenes que ya no existen, así que las redirecciones 301 no funcionarían y las URLs viejas darían error. La imagen ya convertida conserva sus archivos viejos.', 'tidy-seo' ),
+			'no301dudoso'  => __( 'No se ha podido comprobar si las redirecciones 301 de las imágenes funcionan (el hosting no deja que la web se pida a sí misma). La imagen ya convertida conserva sus archivos viejos.', 'tidy-seo' ),
+			'conservar'    => __( 'Seguir conservando los archivos viejos', 'tidy-seo' ),
+			'parar'        => __( 'Parar aquí', 'tidy-seo' ),
+			'resumen'      => __( 'Hecho: %1$d convertidas, de %2$s a %3$s.', 'tidy-seo' ),
+			'estados'      => array(
+				'hecha'    => __( 'convertida', 'tidy-seo' ),
+				'no_llega' => __( 'no llega al peso máximo', 'tidy-seo' ),
+				'omitida'  => __( 'omitida', 'tidy-seo' ),
+				'fallida'  => __( 'fallida', 'tidy-seo' ),
+			),
+			'cuenta'       => __( '%1$d convertidas · %2$d no llegan al peso · %3$d omitidas · %4$d fallidas', 'tidy-seo' ),
+			'recargar'     => __( 'Recargar la lista', 'tidy-seo' ),
+			'errorRed'     => __( 'Error de conexión. Lo ya convertido está bien; puedes volver a empezar con las que falten.', 'tidy-seo' ),
+			'calculando'   => __( 'Calculando…', 'tidy-seo' ),
+			'ahorro'       => __( '%d %% menos', 'tidy-seo' ),
+			'mas'          => __( '%d %% más', 'tidy-seo' ),
+			'sinZip'       => __( 'Elige el ZIP de la copia.', 'tidy-seo' ),
+			'leyendo'      => __( 'Leyendo la copia…', 'tidy-seo' ),
+			'otraWeb'      => __( 'Esta copia es de otra web (%s). Restaurarla aquí puede no tener sentido.', 'tidy-seo' ),
+			'forzar'       => __( 'Restaurar igualmente', 'tidy-seo' ),
+			'restaurara'   => __( 'Restaurará %d imágenes de la tanda del %s:', 'tidy-seo' ),
+			'saltara'      => __( 'Se saltan:', 'tidy-seo' ),
+			'restaurar'    => __( 'Restaurar', 'tidy-seo' ),
+			'restauradas'  => __( 'Restauradas %d imágenes.', 'tidy-seo' ),
+			'nadaRest'     => __( 'No hay nada que restaurar con esta copia.', 'tidy-seo' ),
 		),
 	) );
 } );
@@ -126,7 +171,7 @@ function seos_img_stats() {
 
 function seos_img_page() {
 	if ( ! current_user_can( 'upload_files' ) ) wp_die( esc_html__( 'No autorizado', 'tidy-seo' ) );
-	$tab   = ( $_GET['tab'] ?? '' ) === 'paginas' ? 'paginas' : 'biblioteca';
+	$tab   = in_array( $_GET['tab'] ?? '', array( 'paginas', 'optimizar' ), true ) ? $_GET['tab'] : 'biblioteca'; // phpcs:ignore -- comparado con una lista cerrada
 	$base  = admin_url( 'admin.php?page=seo-suite-images' );
 	?>
 	<div class="wrap seos-wrap seos-img-wrap">
@@ -135,8 +180,14 @@ function seos_img_page() {
 		<nav class="nav-tab-wrapper">
 			<a href="<?php echo esc_url( $base ); ?>" class="nav-tab <?php echo $tab === 'biblioteca' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Biblioteca', 'tidy-seo' ); ?></a>
 			<a href="<?php echo esc_url( $base . '&tab=paginas' ); ?>" class="nav-tab <?php echo $tab === 'paginas' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'En las páginas', 'tidy-seo' ); ?></a>
+			<a href="<?php echo esc_url( $base . '&tab=optimizar' ); ?>" class="nav-tab <?php echo $tab === 'optimizar' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Optimizar', 'tidy-seo' ); ?></a>
 		</nav>
-		<?php $tab === 'paginas' ? seos_img_tab_paginas() : seos_img_tab_biblioteca(); ?>
+		<?php
+		if ( $tab === 'paginas' ) seos_img_tab_paginas();
+		elseif ( $tab === 'optimizar' ) seos_img_tab_optimizar();
+		else seos_img_tab_biblioteca();
+		seos_img_modal_squoosh();
+		?>
 	</div>
 	<?php
 }
@@ -239,6 +290,7 @@ function seos_img_tab_biblioteca() {
 				<td class="seos-img-archivo">
 					<a href="<?php echo esc_url( get_edit_post_link( $p->ID ) ); ?>"><strong><?php echo esc_html( $i['file'] ?? wp_basename( (string) get_attached_file( $p->ID ) ) ); ?></strong></a>
 					<div class="seos-img-gris"><?php echo esc_html( trim( ( ! empty( $i['w'] ) ? $i['w'] . ' × ' . $i['h'] . ' px · ' : '' ) . str_replace( 'image/', '', (string) ( $i['mime'] ?? $p->post_mime_type ) ) ) ); ?></div>
+					<div class="seos-img-fila-acc"><?php seos_img_boton_squoosh( $p->ID, $p->post_mime_type ); ?></div>
 				</td>
 				<td class="num">
 					<?php if ( ! empty( $i['bytes'] ) ) : ?>
