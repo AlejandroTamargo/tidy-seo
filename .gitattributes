@@ -1,0 +1,8 @@
+# Finales de línea LF en el repositorio
+* text=auto eol=lf
+
+# Fuera del ZIP de descarga de GitHub (git archive): solo el plugin
+/.github          export-ignore
+/.gitattributes   export-ignore
+/.gitignore       export-ignore
+/CONTRIBUTING.md  export-ignore

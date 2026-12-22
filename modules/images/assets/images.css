@@ -1,0 +1,42 @@
+/* Tidy SEO · Imágenes */
+
+.seos-img-wrap .nav-tab-wrapper { margin-bottom: 16px; }
+.seos-img-analisis .notice { max-width: 1200px; }
+.seos-img-analisis .notice p { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seos-img-progreso { color: #50575e; font-variant-numeric: tabular-nums; }
+.seos-img-resumen { margin-top: 12px; }
+
+.seos-img-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.seos-img-filtros input[type=search] { min-width: 220px; }
+
+.seos-img-tabla { max-width: 1300px; }
+.seos-img-tabla td { vertical-align: middle; }
+.seos-img-tabla th.num, .seos-img-tabla td.num { text-align: right; white-space: nowrap; }
+.seos-img-th-img { width: 64px; }
+.seos-img-th-img img { display: block; width: 60px; height: 60px; object-fit: cover; border: 1px solid #dcdcde; background: #f6f7f7; }
+.seos-img-archivo { word-break: break-all; }
+.seos-img-archivo a { text-decoration: none; }
+.seos-img-alt { min-width: 240px; }
+.seos-img-estado { display: block; min-height: 1em; margin-top: 2px; font-size: 12px; color: #787c82; }
+.seos-img-estado.is-ok  { color: #007a2b; }
+.seos-img-estado.is-mal { color: #b32d2e; }
+.seos-img-problemas { max-width: 320px; }
+.seos-img-chip { display: inline-block; margin: 1px 2px 1px 0; padding: 1px 8px; border-radius: 10px; font-size: 11px; line-height: 18px; cursor: help; white-space: nowrap; }
+.seos-img-chip.is-error { background: #fcf0f1; color: #b32d2e; font-weight: 600; }
+.seos-img-chip.is-aviso { background: #fcf9e8; color: #8a6100; }
+.seos-img-gris { color: #787c82; font-size: 12px; }
+.seos-img-lista { font-size: 12px; word-break: break-all; }
+.seos-img-ajustes { margin-top: 18px; }
+
+/* Tarjetas de resumen (las mismas que en la auditoría, que aquí no se carga) */
+.seos-img-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; max-width: 1000px; margin: 12px 0 18px; }
+.seos-img-resumen > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; background: #fff; border: 1px solid #c3c4c7; border-top-width: 3px; }
+.seos-img-resumen > div.is-error { border-top-color: #d63638; }
+.seos-img-resumen > div.is-aviso { border-top-color: #dba617; }
+.seos-img-resumen > div.is-ok    { border-top-color: #00a32a; }
+.seos-img-resumen span { font-size: 12px; color: #50575e; }
+.seos-img-resumen b { font-size: 22px; font-weight: 600; color: #1d2327; }
+.seos-img-resumen small { font-size: 12px; color: #787c82; }
+.seos-img-wrap .seos-audit-vacio.is-ok { color: #007a2b; font-weight: 600; font-size: 14px; }
+.seos-img-ajustes summary { cursor: pointer; padding: 5px 0; color: #2271b1; }
+.seos-img-ajustes form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 6px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; max-width: 900px; }

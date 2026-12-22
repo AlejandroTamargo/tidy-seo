@@ -1,0 +1,296 @@
+/* ══════════════════════════════════════════════════════════
+   Redirect Manager · Admin styles
+   ══════════════════════════════════════════════════════════ */
+
+.rdm-wrap { max-width: 1400px; }
+
+.rdm-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.rdm-badge {
+    display: inline-block;
+    background: #d63a24;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 4px;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+/* ─── Panel wrappers ─────────────────────────────────────── */
+.rdm-panel {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 6px;
+    margin: 20px 0;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+}
+
+.rdm-panel-title {
+    margin: 0;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fafafa;
+    border-radius: 6px 6px 0 0;
+}
+
+.rdm-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0;
+    background: #fafafa;
+    border-bottom: 1px solid #e5e5e5;
+    border-radius: 6px 6px 0 0;
+}
+.rdm-panel-head .rdm-panel-title {
+    border: 0;
+    background: transparent;
+    padding: 14px 20px;
+    flex: 1 1 auto;
+}
+.rdm-panel-actions {
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+}
+
+/* ─── Sub-nav (filtros del log) ──────────────────────────── */
+.rdm-subnav {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    margin: 0;
+    list-style: none;
+}
+.rdm-subnav li { margin: 0; }
+.rdm-subnav a {
+    display: inline-block;
+    padding: 8px 14px;
+    color: #50575e;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    font-size: 13px;
+}
+.rdm-subnav a.is-active {
+    color: #d63a24;
+    border-bottom-color: #d63a24;
+    font-weight: 600;
+}
+.rdm-subnav a span { color: #a7aaad; font-weight: 400; }
+
+/* ─── Search ─────────────────────────────────────────────── */
+.rdm-search {
+    padding: 10px 20px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.rdm-search input[type="search"] {
+    min-width: 260px;
+}
+
+/* ─── Form panel (create/edit redirect) ──────────────────── */
+.rdm-form-panel .rdm-form {
+    padding: 18px 20px 6px;
+}
+.rdm-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 22px;
+    margin-bottom: 6px;
+}
+.rdm-field { display: flex; flex-direction: column; }
+.rdm-field label:not(.rdm-check) {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #1d2327;
+}
+.rdm-field input[type="text"],
+.rdm-field select {
+    padding: 6px 10px;
+    max-width: 100%;
+}
+.rdm-field .description {
+    margin-top: 4px;
+    color: #757575;
+    font-size: 12px;
+}
+.rdm-field--small { grid-column: span 1; }
+.rdm-field--wide  { grid-column: 1 / -1; }
+.rdm-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400 !important;
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+.rdm-form .submit {
+    padding: 12px 0 4px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 12px;
+}
+
+/* ─── Tables ─────────────────────────────────────────────── */
+.rdm-table { border: 0; margin: 0; box-shadow: none; }
+.rdm-table th, .rdm-table td {
+    vertical-align: top;
+    padding: 12px 14px;
+}
+.rdm-table code {
+    background: #f6f7f7;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #1d2327;
+    word-break: break-all;
+}
+.rdm-row-inactive td { opacity: .55; }
+
+/* ─── Tags / Estados ─────────────────────────────────────── */
+.rdm-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-left: 6px;
+}
+.rdm-tag--regex { background: #fff2e6; color: #d1691a; }
+.rdm-tag--wild  { background: #e6f4ff; color: #1573b8; }
+.rdm-tag--ok    { background: #e6f7ec; color: #1a7f37; }
+
+.rdm-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.rdm-status--on  { background: #e6f7ec; color: #1a7f37; }
+.rdm-status--off { background: #f6f7f7; color: #757575; }
+
+/* ─── Notas + hints ──────────────────────────────────────── */
+.rdm-note-inline {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #757575;
+    font-style: italic;
+}
+.rdm-cell-hint {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #757575;
+}
+.rdm-cell-ref {
+    font-size: 12px;
+    color: #50575e;
+    word-break: break-all;
+    max-width: 400px;
+}
+
+/* ─── Botones inline ─────────────────────────────────────── */
+.rdm-table .button.button-small {
+    margin-right: 3px;
+    margin-bottom: 3px;
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .rdm-form-grid { grid-template-columns: 1fr; }
+    .rdm-panel-head { flex-direction: column; align-items: stretch; }
+    .rdm-panel-head .rdm-panel-title { padding-bottom: 8px; }
+    .rdm-panel-actions { padding-top: 0; flex-wrap: wrap; }
+    .rdm-subnav { padding-bottom: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .rdm-search { flex-wrap: wrap; }
+    .rdm-search input[type="search"] { min-width: 0; width: 100%; flex: 1 1 100%; }
+
+    /* Tablas anchas: scroll horizontal en lugar de aplastar columnas.
+       El <table> pasa a bloque desplazable manteniendo un ancho mínimo
+       legible; el usuario arrastra en horizontal dentro del panel. */
+    .rdm-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        min-width: 100%;
+    }
+    .rdm-table thead,
+    .rdm-table tbody { display: table; width: 100%; min-width: 640px; }
+    .rdm-table code { white-space: normal; }
+
+    /* Botones de acción en celda: apilados y a ancho completo para el dedo */
+    .rdm-table td:last-child { white-space: normal; }
+    .rdm-table .button.button-small {
+        display: inline-block;
+        margin-bottom: 4px;
+    }
+}
+
+@media (max-width: 600px) {
+    .rdm-title { font-size: 20px; flex-wrap: wrap; }
+    .rdm-panel-title { font-size: 14px; padding: 12px 14px; }
+    .rdm-form-panel .rdm-form { padding: 14px 14px 4px; }
+    .rdm-table th, .rdm-table td { padding: 10px; }
+
+    /* Formularios inline de acción (toggle/borrar) que no quepan en fila */
+    .rdm-table td:last-child form { display: block; }
+    .rdm-table td:last-child .button.button-small { width: auto; }
+}
+
+/* ─── 404: de dónde viene ────────────────────────────────── */
+.rdm-origin-sum { margin-bottom: 3px; font-size: 12px; word-break: break-word; }
+.rdm-src {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-right: 4px;
+    background: #f0f0f1;
+    color: #50575e;
+}
+.rdm-src--roto     { background: #fcf0f1; color: #b32d2e; }
+.rdm-src--interna  { background: #fcf9e8; color: #8a6d00; }
+.rdm-src--buscador { background: #e6f4ff; color: #1573b8; }
+.rdm-src--externa  { background: #f3eefc; color: #6b3fb8; }
+.rdm-src--bot      { background: #f0f0f1; color: #757575; }
+.rdm-origin { margin-top: 6px; }
+.rdm-origin > summary { cursor: pointer; color: #2271b1; font-size: 12px; }
+.rdm-origin-body {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f6f7f7;
+    border-radius: 4px;
+    font-size: 12px;
+}
+.rdm-origin-body h4 { margin: 12px 0 4px; font-size: 12px; }
+.rdm-origin-diag { margin: 0; color: #1d2327; }
+.rdm-origin-list { margin: 0; }
+.rdm-origin-list li { margin-bottom: 4px; }
+.rdm-origin-edit { margin-left: 6px; font-weight: 600; }
+.rdm-origin-refs .rdm-src { min-width: 0; }
+.rdm-origin-ref { word-break: break-all; }
+.rdm-origin-cell { min-width: 280px; }
+.rdm-origin-status { margin: 10px 0 0; }
+.rdm-check-out { margin-left: 6px; }
+.rdm-check-out.is-ok  { color: #1a7f37; }
+.rdm-check-out.is-bad { color: #b32d2e; }

@@ -1,0 +1,309 @@
+/**
+ * SEO Suite · Imagen del blog: el editor de plantillas, como una herramienta
+ * de diseño. Barra arriba, capas a la izquierda, el lienzo en el centro sobre
+ * una mesa de trabajo y el inspector a la derecha. El único color es el de la
+ * selección (el del esquema de colores del admin).
+ */
+
+.seos-bimg-app {
+	--sbe-tinta: #1e1d24;
+	--sbe-suave: #6b6878;
+	--sbe-borde: #e3e1e8;
+	--sbe-borde-fuerte: #cfccd8;
+	--sbe-panel: #fff;
+	--sbe-relleno: #f4f3f7;
+	--sbe-mesa: #ecebf1;
+	--sbe-punto: #d3d0dc;
+	--sbe-acento: var(--wp-admin-theme-color, #2271b1);
+	--sbe-acento-suave: color-mix(in srgb, var(--sbe-acento) 9%, #fff);
+	--sbe-peligro: #b32d2e;
+	--sbe-radio: 6px;
+
+	position: fixed;
+	top: 32px;
+	left: 36px;   /* menú de WordPress plegado */
+	right: 0;
+	bottom: 0;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: 248px minmax(0, 1fr) 304px;
+	grid-template-rows: 52px minmax(0, 1fr);
+	grid-template-areas: "barra barra barra" "capas mesa inspector";
+	background: var(--sbe-panel);
+	color: var(--sbe-tinta);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+/* El editor es la pantalla entera: fuera márgenes, pie y avisos de otros plugins. */
+body.seos-bimg-modo-editor #wpcontent { padding-left: 0; }
+body.seos-bimg-modo-editor #wpbody-content { padding-bottom: 0; }
+body.seos-bimg-modo-editor #wpfooter,
+body.seos-bimg-modo-editor #wpbody-content > .notice,
+body.seos-bimg-modo-editor #wpbody-content > .update-nag,
+body.seos-bimg-modo-editor #wpbody-content > .error,
+body.seos-bimg-modo-editor #wpbody-content > .updated { display: none; }
+
+.seos-bimg-app :is(button, input, select, textarea):focus-visible {
+	outline: 2px solid var(--sbe-acento);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+.seos-bimg-app .dashicons { width: 18px; height: 18px; font-size: 18px; }
+
+/* ── Botones ───────────────────────────────────────────────── */
+.sbe-btn {
+	display: inline-flex; align-items: center; gap: 6px;
+	height: 32px; padding: 0 12px;
+	border: 1px solid var(--sbe-borde-fuerte); border-radius: var(--sbe-radio);
+	background: var(--sbe-panel); color: var(--sbe-tinta);
+	font: inherit; font-weight: 500; cursor: pointer;
+}
+.sbe-btn:hover { background: var(--sbe-relleno); }
+.sbe-btn--principal { border-color: var(--sbe-acento); background: var(--sbe-acento); color: #fff; padding: 0 16px; }
+.sbe-btn--principal:hover { background: var(--sbe-acento); filter: brightness(.92); }
+.sbe-btn--principal.is-sucio::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.sbe-btn:disabled { opacity: .55; cursor: default; }
+.sbe-btn--peq { height: 28px; padding: 0 8px; gap: 4px; font-size: 12px; }
+.sbe-btn--peq .dashicons { width: 16px; height: 16px; font-size: 16px; }
+
+.sbe-icono {
+	display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+	border: 0; border-radius: var(--sbe-radio); background: transparent; color: var(--sbe-suave); cursor: pointer;
+}
+.sbe-icono:hover { background: var(--sbe-relleno); color: var(--sbe-tinta); }
+.sbe-icono--peligro:hover { color: var(--sbe-peligro); }
+.sbe-icono:disabled { opacity: .3; cursor: default; background: transparent; }
+
+.sbe-enlace { padding: 0; border: 0; background: none; color: var(--sbe-acento); font: inherit; font-weight: 500; cursor: pointer; }
+.sbe-enlace:hover { text-decoration: underline; }
+.sbe-enlace--peligro { color: var(--sbe-peligro); }
+
+/* ── Barra superior ────────────────────────────────────────── */
+.sbe-barra {
+	grid-area: barra;
+	display: flex; align-items: center; gap: 12px;
+	padding: 0 12px 0 8px;
+	border-bottom: 1px solid var(--sbe-borde);
+}
+.sbe-volver {
+	display: inline-flex; align-items: center; gap: 2px;
+	height: 32px; padding: 0 10px 0 4px; border-radius: var(--sbe-radio);
+	color: var(--sbe-suave); text-decoration: none; font-weight: 500;
+}
+.sbe-volver:hover { background: var(--sbe-relleno); color: var(--sbe-tinta); }
+.sbe-nombre {
+	min-width: 0; width: 280px; height: 32px; padding: 0 8px;
+	border: 1px solid transparent; border-radius: var(--sbe-radio); background: transparent;
+	font-size: 15px; font-weight: 600; color: var(--sbe-tinta);
+}
+.sbe-nombre:hover { border-color: var(--sbe-borde); }
+.sbe-nombre:focus { border-color: var(--sbe-acento); background: var(--sbe-panel); }
+.sbe-medida { padding: 3px 8px; border-radius: 999px; background: var(--sbe-relleno); color: var(--sbe-suave); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sbe-barra-acc { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sbe-estado { color: var(--sbe-suave); font-size: 12px; }
+
+/* ── Capas ─────────────────────────────────────────────────── */
+.sbe-capas { grid-area: capas; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--sbe-borde); }
+.sbe-capas-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px 12px 8px 16px; }
+.sbe-capas-cab h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.sbe-anadir { display: flex; gap: 4px; }
+.sbe-lista { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 8px; list-style: none; }
+.sbe-lista li { margin: 0; }
+.sbe-capa {
+	display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+	padding: 6px 4px 6px 8px; border-radius: var(--sbe-radio); cursor: pointer;
+}
+.sbe-capa:hover { background: var(--sbe-relleno); }
+.sbe-capa.is-sel { background: var(--sbe-acento-suave); box-shadow: inset 2px 0 0 var(--sbe-acento); }
+.sbe-capa > .dashicons { color: var(--sbe-suave); }
+.sbe-capa.is-sel > .dashicons { color: var(--sbe-acento); }
+.sbe-capa-txt { min-width: 0; display: flex; flex-direction: column; }
+.sbe-capa-txt b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbe-capa-txt small { color: var(--sbe-suave); font-size: 11px; }
+.sbe-capa-acc { display: flex; opacity: 0; }
+.sbe-capa:hover .sbe-capa-acc, .sbe-capa.is-sel .sbe-capa-acc, .sbe-capa:focus-within .sbe-capa-acc { opacity: 1; }
+.sbe-capa-acc .sbe-icono { width: 22px; height: 22px; }
+.sbe-capa-acc .dashicons { width: 16px; height: 16px; font-size: 16px; }
+.sbe-nota { margin: 0; padding: 10px 16px 14px; color: var(--sbe-suave); font-size: 11px; border-top: 1px solid var(--sbe-borde); }
+
+/* ── Mesa y lienzo ─────────────────────────────────────────── */
+.sbe-mesa {
+	grid-area: mesa; position: relative; min-width: 0; min-height: 0;
+	display: grid; place-items: center; overflow: auto; padding: 40px 40px 56px;
+	background-color: var(--sbe-mesa);
+	background-image: radial-gradient(var(--sbe-punto) 1px, transparent 1px);
+	background-size: 18px 18px;
+}
+.seos-bimg-app .seos-bimg-lienzo {
+	position: relative; width: 100%;
+	background: repeating-conic-gradient(#e7e5ec 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+	box-shadow: 0 1px 2px rgba(30, 29, 36, .08), 0 18px 40px -12px rgba(30, 29, 36, .28);
+	border: 0;
+}
+.seos-bimg-app .seos-bimg-lienzo canvas { display: block; width: 100%; height: 100%; }
+.seos-bimg-app .seos-bimg-capas-ui { position: absolute; inset: 0; touch-action: none; }
+.sbe-mesa-pie {
+	position: absolute; left: 0; right: 0; bottom: 14px;
+	display: flex; justify-content: center; align-items: center; gap: 12px;
+	color: var(--sbe-suave); font-size: 11px; pointer-events: none;
+}
+.sbe-zoom { padding: 2px 8px; border-radius: 999px; background: var(--sbe-panel); color: var(--sbe-tinta); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px var(--sbe-borde); }
+
+/* Marcos de las capas encima del lienzo */
+.seos-bimg-app .seos-bimg-marco {
+	position: absolute; box-sizing: border-box; cursor: move;
+	outline: 1px dashed rgba(255, 255, 255, .45); box-shadow: none;
+}
+.seos-bimg-app .seos-bimg-marco:hover { outline: 1px solid var(--sbe-acento); }
+.seos-bimg-app .seos-bimg-marco.is-sel { outline: 2px solid var(--sbe-acento); box-shadow: none; }
+.seos-bimg-app .seos-bimg-marco:focus { outline: 2px solid var(--sbe-acento); }
+.seos-bimg-app .seos-bimg-marco.is-flujo { cursor: ew-resize; }
+.seos-bimg-app .seos-bimg-marco-etq {
+	position: absolute; left: -2px; bottom: calc(100% + 2px);
+	padding: 1px 6px; border-radius: 4px;
+	background: var(--sbe-acento); color: #fff; font-size: 11px; line-height: 1.6; white-space: nowrap;
+	opacity: 0; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.seos-bimg-app .seos-bimg-marco:hover .seos-bimg-marco-etq,
+.seos-bimg-app .seos-bimg-marco.is-sel .seos-bimg-marco-etq { opacity: 1; }
+.seos-bimg-app .seos-bimg-tirador {
+	position: absolute; top: 50%; right: -6px; width: 10px; height: 10px; margin-top: -5px;
+	background: #fff; border: 2px solid var(--sbe-acento); border-radius: 2px; cursor: ew-resize; opacity: 0;
+}
+.seos-bimg-app .seos-bimg-marco.is-sel .seos-bimg-tirador { opacity: 1; }
+
+/* ── Inspector ─────────────────────────────────────────────── */
+.sbe-inspector { grid-area: inspector; min-height: 0; overflow-y: auto; border-left: 1px solid var(--sbe-borde); }
+.sbe-grupo { display: grid; gap: 8px; padding: 14px 16px 16px; border-bottom: 1px solid var(--sbe-borde); }
+.sbe-grupo h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+.sbe-etq { margin-top: 4px; color: var(--sbe-suave); font-size: 12px; }
+.sbe-ayuda { margin: 0; color: var(--sbe-suave); font-size: 11px; }
+.sbe-vacio { margin: 0; padding: 20px 16px; color: var(--sbe-suave); }
+
+.sbe-fila { display: flex; align-items: center; gap: 8px; }
+.sbe-fila--2 { display: grid; grid-template-columns: 1fr 1fr; }
+.sbe-fila--entre { justify-content: space-between; }
+
+/* Campo numérico con su etiqueta dentro */
+.sbe-campo {
+	display: flex; align-items: center; height: 30px;
+	border: 1px solid var(--sbe-borde); border-radius: var(--sbe-radio); background: var(--sbe-panel);
+}
+.sbe-campo:hover { border-color: var(--sbe-borde-fuerte); }
+.sbe-campo:focus-within { border-color: var(--sbe-acento); box-shadow: 0 0 0 1px var(--sbe-acento); }
+.sbe-campo > span { flex: none; padding: 0 4px 0 8px; color: var(--sbe-suave); font-size: 11px; }
+.seos-bimg-app .sbe-campo input,
+.seos-bimg-app .sbe-campo select {
+	flex: 1; min-width: 0; height: 28px; min-height: 0; padding: 0 6px; margin: 0;
+	border: 0; box-shadow: none; background: transparent; color: var(--sbe-tinta);
+	font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.seos-bimg-app .sbe-campo input:focus,
+.seos-bimg-app .sbe-campo select:focus { outline: 0; box-shadow: none; }
+.seos-bimg-app .sbe-campo input:disabled { color: var(--sbe-suave); }
+
+.seos-bimg-app .sbe-select,
+.seos-bimg-app .sbe-texto textarea {
+	width: 100%; max-width: none; min-height: 30px; margin: 0;
+	border: 1px solid var(--sbe-borde); border-radius: var(--sbe-radio); color: var(--sbe-tinta); font-size: 13px;
+}
+.seos-bimg-app .sbe-select:focus,
+.seos-bimg-app .sbe-texto textarea:focus { border-color: var(--sbe-acento); box-shadow: 0 0 0 1px var(--sbe-acento); }
+.sbe-texto { display: grid; gap: 4px; }
+.seos-bimg-app .sbe-texto textarea { padding: 6px 8px; resize: vertical; }
+
+/* Control segmentado (alineación, ancla, encaje, formato) */
+.sbe-seg { display: flex; padding: 2px; border-radius: 8px; background: var(--sbe-relleno); }
+.sbe-seg label { flex: 1; position: relative; margin: 0; }
+.sbe-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.sbe-seg span:not(.screen-reader-text) {
+	display: grid; place-items: center; height: 26px; border-radius: var(--sbe-radio);
+	color: var(--sbe-suave); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.sbe-seg label:hover span:not(.screen-reader-text) { color: var(--sbe-tinta); }
+.sbe-seg input:checked + span:not(.screen-reader-text) { background: var(--sbe-panel); color: var(--sbe-tinta); box-shadow: 0 1px 2px rgba(30, 29, 36, .14); }
+.sbe-seg input:focus-visible + span { outline: 2px solid var(--sbe-acento); }
+.sbe-seg input:disabled + span { opacity: .45; cursor: default; }
+
+/* Color: muestra + hex */
+.sbe-color { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.seos-bimg-app .sbe-color input[type="color"] {
+	width: 26px; height: 26px; padding: 0; border: 1px solid var(--sbe-borde-fuerte); border-radius: var(--sbe-radio);
+	background: none; cursor: pointer;
+}
+.seos-bimg-app .sbe-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.seos-bimg-app .sbe-color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 4px; }
+.sbe-color output { min-width: 62px; color: var(--sbe-tinta); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sbe-color input:disabled { opacity: .4; }
+.sbe-color input:disabled + output { color: var(--sbe-suave); }
+
+/* Interruptor */
+.sbe-interruptor { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.sbe-interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sbe-interruptor-pista { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--sbe-borde-fuerte); transition: background .15s; }
+.sbe-interruptor-pista::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
+.sbe-interruptor input:checked + .sbe-interruptor-pista { background: var(--sbe-acento); }
+.sbe-interruptor input:checked + .sbe-interruptor-pista::after { transform: translateX(12px); }
+.sbe-interruptor input:focus-visible + .sbe-interruptor-pista { outline: 2px solid var(--sbe-acento); outline-offset: 2px; }
+
+/* Rango (opacidad) */
+.sbe-rango { display: grid; grid-template-columns: auto 1fr 40px; align-items: center; gap: 10px; width: 100%; }
+.sbe-rango input { width: 100%; accent-color: var(--sbe-acento); }
+.sbe-rango output { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Medidas rápidas */
+.sbe-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sbe-chips button {
+	display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 8px;
+	border: 1px solid var(--sbe-borde); border-radius: var(--sbe-radio); background: var(--sbe-panel);
+	color: var(--sbe-tinta); font: inherit; font-weight: 500; cursor: pointer; text-align: left;
+}
+.sbe-chips button small { color: var(--sbe-suave); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.sbe-chips button:hover { border-color: var(--sbe-borde-fuerte); }
+.sbe-chips button.is-sel { border-color: var(--sbe-acento); box-shadow: 0 0 0 1px var(--sbe-acento); }
+
+/* Fondo de la plantilla */
+.sbe-fondo { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; }
+.sbe-fondo-mini {
+	width: 64px; aspect-ratio: 16 / 10; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sbe-borde);
+	background: repeating-conic-gradient(#e7e5ec 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+	background-size: cover; background-position: center;
+}
+.sbe-fondo-info { min-width: 0; display: grid; gap: 2px; }
+.sbe-fondo-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbe-fondo-acc { display: flex; gap: 12px; }
+
+/* Cabecera de la capa elegida */
+.sbe-capa-cab { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--sbe-borde); }
+.sbe-capa-tipo { color: var(--sbe-acento); }
+.sbe-capa-nombre {
+	flex: 1; min-width: 0; height: 30px; padding: 0 6px;
+	border: 1px solid transparent; border-radius: var(--sbe-radio); background: transparent;
+	font-size: 14px; font-weight: 600; color: var(--sbe-tinta);
+}
+.sbe-capa-nombre:hover { border-color: var(--sbe-borde); }
+.sbe-capa-nombre:focus { border-color: var(--sbe-acento); }
+
+/* Recurso elegido */
+.sbe-recurso { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; }
+.sbe-recurso img { width: 64px; aspect-ratio: 43 / 33; object-fit: contain; border-radius: 4px; background: var(--sbe-relleno); box-shadow: inset 0 0 0 1px var(--sbe-borde); }
+.sbe-recurso img:not([src]) { visibility: hidden; }
+
+/* ── Pantallas estrechas ───────────────────────────────────── */
+@media (max-width: 960px) {
+	.seos-bimg-app {
+		position: static; grid-template-columns: 1fr; grid-template-rows: auto;
+		grid-template-areas: "barra" "mesa" "capas" "inspector";
+	}
+	.sbe-barra { flex-wrap: wrap; padding: 8px; }
+	.sbe-nombre { width: 100%; order: 3; }
+	.sbe-mesa { min-height: 300px; padding: 24px 16px 44px; }
+	.sbe-capas, .sbe-inspector { border: 0; border-top: 1px solid var(--sbe-borde); }
+}
+@media (max-width: 782px) {
+	.seos-bimg-app { top: 46px; left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.sbe-interruptor-pista, .sbe-interruptor-pista::after { transition: none; }
+}

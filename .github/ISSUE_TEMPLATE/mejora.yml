@@ -1,0 +1,26 @@
+name: Mejora
+description: Una idea para que Tidy SEO haga algo nuevo o lo haga mejor.
+labels: ["mejora"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema quieres resolver
+      description: Cuéntalo desde lo que necesitas hacer en tu web, antes que la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cómo lo resolverías
+      description: Si tienes una idea concreta. Si es algo grande, mejor hablarlo aquí antes de escribir código.
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo al que afecta
+      placeholder: "Sitemaps, Redirecciones, uno nuevo…"
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Cómo lo resuelves hoy
+      description: Otro plugin, código en el tema, a mano…

@@ -1,0 +1,100 @@
+/* Tidy SEO · Schema */
+
+.seos-schema-buscar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.seos-schema-volver { margin-left: 8px; text-decoration: none; }
+
+/* Lista de URLs */
+.seos-schema-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; max-width: 1200px; }
+.seos-schema-filtro { min-width: 240px; }
+.seos-schema-cuenta { margin-left: auto; color: #50575e; }
+.seos-schema-progreso { color: #50575e; font-variant-numeric: tabular-nums; }
+.seos-schema-tabla { max-width: 1200px; }
+.seos-schema-tabla th.num, .seos-schema-tabla td.num { text-align: right; width: 110px; }
+.seos-schema-ruta a { font-weight: 600; text-decoration: none; word-break: break-all; }
+.seos-schema-tabla tr.is-escaneando td { opacity: .5; }
+
+.seos-schema-chip {
+	display: inline-block; margin: 1px 2px 1px 0; padding: 1px 8px; border-radius: 10px;
+	background: #f0f6fc; color: #135e96; font-size: 12px; line-height: 18px; white-space: nowrap;
+}
+.seos-schema-chip.is-vacio { background: #f6f7f7; color: #50575e; }
+.seos-schema-gris { color: #787c82; }
+.seos-schema-ok   { color: #008a20; }
+.seos-schema-err  { color: #b32d2e; font-weight: 600; }
+.seos-schema-warn { color: #996800; font-weight: 600; }
+
+/* Panel de una ruta */
+.seos-schema-app { max-width: 980px; }
+.seos-schema-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.seos-schema-cab h2 { margin: 0 0 2px; font-size: 18px; word-break: break-all; }
+.seos-schema-cab-tit { display: flex; flex-direction: column; min-width: 0; }
+.seos-schema-cab-acc { display: flex; flex-wrap: wrap; gap: 6px; }
+.seos-schema-cargando { display: flex; align-items: center; gap: 6px; color: #50575e; }
+.seos-schema-cargando .spinner { float: none; margin: 0; }
+.seos-schema-flash { margin: 0 0 12px !important; }
+.seos-schema-pagina { background: #fcf9e8; border: 1px solid #f0e2a8; padding: 10px 14px; margin-bottom: 12px; }
+
+.seos-schema-bloque { background: #fff; border: 1px solid #c3c4c7; border-left-width: 4px; padding: 12px 16px; margin-bottom: 12px; }
+.seos-schema-bloque.is-tema        { border-left-color: #c3c4c7; }
+.seos-schema-bloque.is-editado     { border-left-color: #2271b1; }
+.seos-schema-bloque.is-añadido     { border-left-color: #00a32a; }
+.seos-schema-bloque.is-desactivado { border-left-color: #a7aaad; background: #f6f7f7; }
+.seos-schema-bloque.is-huerfano    { border-left-color: #dba617; background: #fcf9e8; }
+.seos-schema-bloque-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.seos-schema-tipos .seos-schema-chip { font-size: 13px; font-weight: 600; }
+.seos-schema-estado { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 9px; white-space: nowrap; background: #f0f0f1; color: #50575e; }
+.seos-schema-estado.is-editado     { background: #f0f6fc; color: #135e96; }
+.seos-schema-estado.is-añadido     { background: #edfaef; color: #008a20; }
+.seos-schema-estado.is-huerfano    { background: #fcf0d4; color: #8a6100; }
+.seos-schema-fuente { margin: 6px 0 0; font-size: 12px; word-break: break-word; }
+.seos-schema-desfasado { margin: 8px 0 0; padding: 6px 10px; background: #fcf9e8; border-left: 3px solid #dba617; }
+.seos-schema-resumen { margin: 8px 0 0; }
+.seos-schema-resumen li { margin: 2px 0; }
+.seos-schema-avisos { margin: 8px 0 0; }
+.seos-schema-avisos li { margin: 3px 0; padding-left: 18px; position: relative; }
+.seos-schema-avisos li::before { position: absolute; left: 0; font-weight: 700; }
+.seos-schema-avisos li.is-error { color: #b32d2e; }
+.seos-schema-avisos li.is-error::before { content: '✗'; }
+.seos-schema-avisos li.is-aviso { color: #8a6100; }
+.seos-schema-avisos li.is-aviso::before { content: '!'; left: 4px; }
+.seos-schema-bloque > .seos-schema-ok { margin: 8px 0 0; }
+.seos-schema-acciones[hidden] { display: none; }
+.seos-schema-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.seos-schema-nuevo { margin: 4px 0 8px; }
+.seos-schema-nuevo .seos-schema-editor { background: #fff; border: 1px solid #c3c4c7; border-left: 4px solid #00a32a; padding: 12px 16px; }
+
+/* Editor */
+.seos-schema-editor { margin-top: 12px; }
+.seos-schema-editor .description { margin: 0 0 8px; }
+.seos-schema-label { display: block; font-weight: 600; margin: 8px 0 4px; }
+.seos-schema-editor textarea { font-family: Consolas, Monaco, monospace; font-size: 13px; }
+.seos-schema-editor .CodeMirror { height: auto; min-height: 220px; max-height: 560px; border: 1px solid #c3c4c7; font-size: 13px; }
+.seos-schema-editor .CodeMirror-scroll { min-height: 220px; max-height: 560px; }
+.seos-schema-json { margin: 6px 0 0; font-size: 12px; }
+.seos-schema-json.is-ok  { color: #008a20; }
+.seos-schema-json.is-mal { color: #b32d2e; font-weight: 600; }
+.seos-schema-original { margin-bottom: 6px; }
+.seos-schema-original summary { cursor: pointer; font-weight: 600; }
+.seos-schema-original pre {
+	max-height: 320px; overflow: auto; margin: 8px 0; padding: 10px 12px;
+	background: #f6f7f7; border: 1px solid #dcdcde; font-size: 12px; white-space: pre-wrap; word-break: break-word;
+}
+
+/* En la caja del editor, más compacto */
+.seos-schema-app.is-box .seos-schema-bloque { padding: 10px 12px; }
+.seos-schema-app.is-box .seos-schema-cab { margin-bottom: 8px; }
+
+/* Global o de esta página */
+.seos-schema-tabs { margin-bottom: 16px; }
+.seos-schema-alcance { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: #f0f0f1; color: #50575e; white-space: nowrap; }
+.seos-schema-alcance.is-global { background: #f3eefc; color: #5b21b6; font-weight: 600; }
+.seos-schema-bloque.is-editado-global     { border-left-color: #7c3aed; }
+.seos-schema-bloque.is-desactivado-global { border-left-color: #a7aaad; background: #f6f7f7; }
+.seos-schema-bloque.is-global             { border-left-color: #7c3aed; }
+.seos-schema-estado.is-editado-global, .seos-schema-estado.is-global { background: #f3eefc; color: #5b21b6; }
+.seos-schema-alcance-elegir { margin: 0 0 10px; padding: 8px 12px; border: 1px solid #dcdcde; background: #fff; }
+.seos-schema-alcance-elegir legend { padding: 0 4px; font-weight: 600; }
+.seos-schema-alcance-elegir label { display: block; margin: 3px 0; }
+.seos-schema-vars code { margin: 0 2px; cursor: help; }
+.seos-schema-globales { max-width: 980px; margin-bottom: 28px; }
+.seos-schema-huerfanos li { margin: 4px 0; }

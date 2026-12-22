@@ -1,0 +1,68 @@
+/* Tidy SEO · Auditoría */
+
+.seos-audit-cab { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; margin-bottom: 16px; }
+.seos-audit-empezar { margin: 0; }
+.seos-audit-ajustes summary { cursor: pointer; padding: 5px 0; color: #2271b1; }
+.seos-audit-ajustes form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 6px; padding: 10px 14px; background: #fff; border: 1px solid #dcdcde; }
+
+.seos-audit-progreso { max-width: 600px; margin: 0 0 18px; }
+.seos-audit-barra { height: 8px; background: #dcdcde; border-radius: 4px; overflow: hidden; }
+.seos-audit-barra span { display: block; height: 100%; background: #2271b1; transition: width .3s; }
+.seos-audit-progreso p { margin: 6px 0 0; color: #50575e; font-variant-numeric: tabular-nums; }
+
+.seos-audit-vacio { font-size: 14px; color: #50575e; }
+.seos-audit-vacio.is-ok { color: #007a2b; font-weight: 600; }
+
+.seos-audit-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; max-width: 1000px; margin: 0 0 20px; }
+.seos-audit-resumen > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; background: #fff; border: 1px solid #c3c4c7; border-top-width: 3px; }
+.seos-audit-resumen > div.is-error { border-top-color: #d63638; }
+.seos-audit-resumen > div.is-aviso { border-top-color: #dba617; }
+.seos-audit-resumen > div.is-ok    { border-top-color: #00a32a; }
+.seos-audit-resumen span { font-size: 12px; color: #50575e; }
+.seos-audit-resumen b { font-size: 22px; font-weight: 600; color: #1d2327; }
+.seos-audit-resumen small { font-size: 12px; color: #787c82; }
+.seos-audit-resumen small.is-sube { color: #b32d2e; }
+.seos-audit-resumen small.is-baja { color: #007a2b; }
+
+.seos-audit-barra-vistas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; max-width: 1200px; margin-bottom: 12px; }
+.seos-audit-tabs a { display: inline-block; padding: 5px 12px; border: 1px solid #c3c4c7; background: #fff; text-decoration: none; color: #2c3338; margin-right: -1px; }
+.seos-audit-tabs a.is-on { background: #2271b1; border-color: #2271b1; color: #fff; }
+.seos-audit-filtro { min-width: 260px; }
+
+.seos-audit-grupo { max-width: 1200px; margin-bottom: 8px; background: #fff; border: 1px solid #c3c4c7; border-left-width: 4px; }
+.seos-audit-grupo.is-error { border-left-color: #d63638; }
+.seos-audit-grupo.is-aviso { border-left-color: #dba617; }
+.seos-audit-grupo > summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.seos-audit-grupo > summary::-webkit-details-marker { display: none; }
+.seos-audit-grupo > summary::after { content: '▸'; margin-left: 4px; color: #8c8f94; }
+.seos-audit-grupo[open] > summary::after { content: '▾'; }
+.seos-audit-icono { font-weight: 700; width: 14px; text-align: center; }
+.seos-audit-grupo.is-error .seos-audit-icono { color: #d63638; }
+.seos-audit-grupo.is-aviso .seos-audit-icono { color: #b07d00; }
+.seos-audit-grupo-tit { font-weight: 600; font-size: 14px; }
+.seos-audit-cuenta { margin-left: auto; color: #50575e; }
+.seos-audit-grupo .seos-audit-tabla { border: 0; border-top: 1px solid #dcdcde; }
+
+.seos-audit-tabla { max-width: 1200px; }
+.seos-audit-tabla td { vertical-align: top; }
+.seos-audit-tabla th.num, .seos-audit-tabla td.num { text-align: right; width: 70px; }
+.seos-audit-ruta { width: 32%; word-break: break-all; }
+.seos-audit-ruta a { font-weight: 600; text-decoration: none; }
+.seos-audit-acc { white-space: nowrap; font-size: 12px; }
+.seos-audit-urls .seos-audit-acc { margin-top: 4px; white-space: normal; }
+.seos-audit-tag, .seos-audit-nuevo { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 400; word-break: normal; }
+.seos-audit-tag   { background: #f0f0f1; color: #50575e; }
+.seos-audit-nuevo { background: #fcf0f1; color: #b32d2e; font-weight: 600; }
+.seos-audit-lista { margin: 0; }
+.seos-audit-lista li { margin: 2px 0; }
+.seos-audit-lista li.is-error { color: #b32d2e; }
+.seos-audit-lista li.is-aviso { color: #8a6100; }
+.seos-audit-ok   { color: #007a2b; }
+.seos-audit-gris { color: #a7aaad; }
+.seos-audit-err  { color: #b32d2e; font-weight: 600; }
+.seos-audit-warn { color: #996800; font-weight: 600; }
+
+/* Columnas iguales en todos los grupos. */
+.seos-audit-grupo .seos-audit-tabla { table-layout: fixed; width: 100%; }
+.seos-audit-grupo .seos-audit-acc { width: 230px; text-align: right; }
+.seos-audit-resumen b.is-texto { font-size: 16px; line-height: 1.5; }

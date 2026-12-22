@@ -1,0 +1,16 @@
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Dependencias y artefactos
+node_modules/
+vendor/
+*.zip
+*.log
+
+# Traducciones compiladas a mano (se generan desde los .po)
+# languages/*.mo
