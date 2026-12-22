@@ -3,7 +3,7 @@
  * Plugin Name:       Tidy SEO
  * Plugin URI:        https://alejandrotamargo.com/
  * Description:       SEO por módulos: títulos y metas, sitemaps (con sitemaps propios), robots.txt, redirecciones con monitor de 404, schema, inspector y auditoría, y enlazado interno por palabra clave. Importa de Rank Math, Yoast SEO, All in One SEO, SEOPress, Redirection, Redirect Manager e Internal Linking Checker.
- * Version:           2.2.1
+ * Version:           2.2.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Alejandro Tamargo
@@ -47,7 +47,7 @@ if ( defined( 'SEOS_VERSION' ) ) {
 	return;
 }
 
-define( 'SEOS_VERSION',  '2.2.1' );
+define( 'SEOS_VERSION',  '2.2.2' );
 define( 'SEOS_EDICION',  'Tidy SEO' );
 define( 'SEOS_FILE',     __FILE__ );
 define( 'SEOS_DIR',      plugin_dir_path( __FILE__ ) );

@@ -275,6 +275,43 @@ if ( is_admin() ) {
 	} );
 }
 
+/* Todos los sitemaps del índice tal como sale ahora: los de cada tipo de
+ * contenido y taxonomía, los propios y los del tema o plugins. */
+function seos_sitemap_index_list() {
+	preg_match_all( '#<sitemap>\s*<loc>(.*?)</loc>(?:\s*<lastmod>(.*?)</lastmod>)?#s', seos_sitemap_index_xml(), $filas, PREG_SET_ORDER );
+	$parts   = seos_sitemap_parts();
+	$propios = seos_sitemap_custom_all();
+	$per     = max( 1, (int) seos_get( 'sitemap', 'per_page' ) );
+	?>
+	<h2><?php echo esc_html( sprintf( __( 'Sitemaps en el índice (%d)', 'tidy-seo' ), count( $filas ) ) ); ?></h2>
+	<?php if ( ! $filas ) : ?><p><?php esc_html_e( 'Ninguno: marca algún tipo de contenido con páginas publicadas.', 'tidy-seo' ); ?></p><?php return; endif; ?>
+	<table class="widefat striped seos-smc-tabla">
+		<thead><tr><th><?php esc_html_e( 'Contenido', 'tidy-seo' ); ?></th><th><?php esc_html_e( 'Sitemap', 'tidy-seo' ); ?></th><th class="num"><?php esc_html_e( 'URLs', 'tidy-seo' ); ?></th><th><?php esc_html_e( 'Última modificación', 'tidy-seo' ); ?></th></tr></thead>
+		<tbody>
+		<?php foreach ( $filas as $f ) :
+			$url    = html_entity_decode( trim( $f[1] ) );
+			$file   = wp_basename( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+			$clave  = preg_match( '/^(.+?)-sitemap(\d*)\.xml$/', $file, $m ) ? $m[1] : '';
+			$pag    = max( 1, (int) ( $m[2] ?? 1 ) );
+			$nombre = __( 'Del tema o de un plugin', 'tidy-seo' );
+			if ( isset( $propios[ $clave ] ) )      $nombre = $propios[ $clave ]['name'];
+			elseif ( post_type_exists( $clave ) )   $nombre = get_post_type_object( $clave )->labels->name;
+			elseif ( taxonomy_exists( $clave ) )    $nombre = get_taxonomy( $clave )->labels->name;
+			elseif ( $clave === 'author' )          $nombre = __( 'Autores', 'tidy-seo' );
+			$n = isset( $parts[ $clave ] ) ? count( array_slice( $parts[ $clave ], ( $pag - 1 ) * $per, $per ) ) : null;
+			?>
+			<tr>
+				<td><strong><?php echo esc_html( $nombre ); ?></strong></td>
+				<td><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( $file ); ?></code></a></td>
+				<td class="num"><?php echo $n === null ? '—' : (int) $n; ?></td>
+				<td><?php echo empty( $f[2] ) ? '—' : esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $f[2] ) ) ); ?></td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+}
+
 function seos_sitemap_page() {
 	$s = seos_get( 'sitemap' );
 	if ( ! empty( $_GET['custom'] ) ) {
@@ -289,6 +326,7 @@ function seos_sitemap_page() {
 		<?php if ( ! empty( $_GET['guardado'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Guardado.', 'tidy-seo' ); ?></p></div><?php endif; ?>
 		<p><a href="<?php echo esc_url( home_url( '/sitemap_index.xml' ) ); ?>" target="_blank"><?php echo esc_html( home_url( '/sitemap_index.xml' ) ); ?></a>
 			<?php if ( ! seos_should_output() ) : ?> · <strong><?php esc_html_e( 'en espera: ahora lo sirve Rank Math', 'tidy-seo' ); ?></strong><?php endif; ?></p>
+		<?php seos_sitemap_index_list(); ?>
 		<form method="post">
 			<?php wp_nonce_field( 'seos_sitemap', 'seos_sitemap_nonce' ); ?>
 			<table class="form-table" role="presentation">
