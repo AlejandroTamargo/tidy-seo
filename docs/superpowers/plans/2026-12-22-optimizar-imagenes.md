@@ -319,7 +319,7 @@ Sin WebP o sin `ZipArchive`, el botón queda deshabilitado con la explicación d
 
 - [ ] **Paso 1:** arrancar WordPress Playground con el plugin montado:
   ```
-  npx @wp-playground/cli@latest server --mount="C:/Users/Tamargo/Documents/GitHub/Tidy SEO/tidy-seo:/wordpress/wp-content/plugins/tidy-seo" --login --port=9400
+  npx @wp-playground/cli@latest server --mount-dir . /wordpress/wp-content/plugins/tidy-seo --login --workers=1 --port=9400
   ```
   Activar Tidy SEO desde Plugins y comprobar la caja de capacidades de la pestaña «Optimizar». Si el PHP de Playground no tiene WebP, se anota y se prueba el aviso «sin soporte».
 - [ ] **Paso 2:** en el navegador integrado:
